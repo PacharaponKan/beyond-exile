@@ -1,0 +1,249 @@
+/* ============================================================================
+   Native PoE2 Item Tooltip & Embedded Inspector Item Card
+   Direct visual craft study of Reference Image 2 (Invasion Goad):
+   - Double-line rounded-end brass/gold header with interior corner finials
+   - Deep translucent obsidian body with dotted-underline PoE2 keyword highlights
+   - Recessed iron PREFIX/SUFFIX left column & T1..T10 right tier column on Alt
+   - Two-part tactile ALT | INSPECT & SHIFT | COMPARE keycap badges
+   - Auto "If equipped in <slot>" compact delta box beside unequipped items
+   ============================================================================ */
+
+#poe-tooltip-layer {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+#poe-tooltip-layer.is-hidden { display: none; }
+
+.poe-tip {
+  min-width: 268px;
+  max-width: 392px;
+  background: rgba(8, 8, 9, 0.96);
+  border: 1px solid #3c3429;
+  box-shadow: 0 0 0 1px #020202, 0 16px 42px rgba(0, 0, 0, 0.9);
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.38;
+  color: #8f8a82;
+}
+.poe-tip.embedded { max-width: 100%; min-width: 0; width: 100%; box-shadow: var(--bevel-frame); }
+.poe-tip[data-rarity="Normal"] { border-color: var(--rar-normal-edge); }
+.poe-tip[data-rarity="Magic"]  { border-color: var(--rar-magic-edge); }
+.poe-tip[data-rarity="Rare"]   { border-color: var(--rar-rare-edge); }
+.poe-tip[data-rarity="Unique"] { border-color: var(--rar-unique-edge); }
+
+.tip-ctx-bar {
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  background: #13110e;
+  color: var(--txt-gold);
+  border-bottom: 1px solid var(--edge-iron);
+}
+.tip-ctx-bar.equipped { color: var(--col-es); }
+
+/* Double-line Corner-Finial Rarity Header (from Reference Image 2!) */
+.tip-head {
+  position: relative;
+  margin: 2px;
+  padding: 7px 20px 6px;
+  border: 1px solid rgba(201, 164, 95, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.65), inset 0 0 16px rgba(0, 0, 0, 0.45);
+}
+.tip-head::before, .tip-head::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translateY(-50%) rotate(45deg);
+  border: 1px solid currentColor;
+  background: rgba(255, 232, 176, 0.25);
+  pointer-events: none;
+}
+.tip-head::before { left: 7px; }
+.tip-head::after  { right: 7px; }
+
+.poe-tip[data-rarity="Normal"] .tip-head { background: var(--rar-normal-head); border-color: var(--rar-normal-edge); color: var(--rar-normal); }
+.poe-tip[data-rarity="Magic"]  .tip-head { background: var(--rar-magic-head);  border-color: var(--rar-magic-edge);  color: var(--rar-magic); }
+.poe-tip[data-rarity="Rare"]   .tip-head { background: var(--rar-rare-head);   border-color: var(--rar-rare-edge);   color: var(--rar-rare); }
+.poe-tip[data-rarity="Unique"] .tip-head { background: var(--rar-unique-head); border-color: var(--rar-unique-edge); color: var(--rar-unique); }
+
+.tip-name {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.18;
+  text-shadow: 0 1px 2px #000;
+}
+.tip-base {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  opacity: 0.92;
+  margin-top: 1px;
+}
+
+.tip-body { padding: 7px 10px 8px; }
+.tip-art-preview {
+  width: 72px;
+  height: 72px;
+  margin: 4px auto 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(201, 164, 95, 0.08) 0%, transparent 72%);
+}
+.tip-art-preview img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.85)); }
+.tip-art-preview svg { width: 32px; height: 32px; opacity: 0.7; }
+.tip-divider {
+  height: 1px;
+  margin: 6px 6px;
+  background: linear-gradient(90deg, transparent 0%, #4b3f2d 22%, #9a7f4f 50%, #4b3f2d 78%, transparent 100%);
+}
+.poe-tip[data-rarity="Magic"] .tip-divider  { background: linear-gradient(90deg, transparent 0%, #3a5191 50%, transparent 100%); }
+.poe-tip[data-rarity="Unique"] .tip-divider { background: linear-gradient(90deg, transparent 0%, #8a4a1e 50%, transparent 100%); }
+
+.tip-prop { font-size: 12px; color: #a1998b; }
+.tip-prop .val { color: #f0ece3; font-weight: 600; }
+.tip-prop .val.aug { color: var(--col-aug); }
+.tip-prop .val.fire { color: var(--col-fire); }
+.tip-prop .val.cold { color: var(--col-cold); }
+.tip-prop .val.light { color: var(--col-light); }
+.tip-prop .val.chaos { color: var(--col-chaos); }
+
+/* Dotted underline keyword emphasis (Reference Image 2!) */
+.poe-kw {
+  border-bottom: 1px dotted rgba(210, 200, 180, 0.55);
+  color: #cfd7f7;
+}
+.tip-prop .poe-kw { color: #b9b1a2; }
+
+.tip-dps-strip {
+  display: inline-flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 2px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--txt-gold-hi);
+  background: rgba(201, 164, 95, 0.09);
+  border: 1px solid rgba(158, 127, 80, 0.3);
+}
+
+.tip-req { font-size: 11.5px; color: #a1998b; }
+.tip-req .val { color: #f0ece3; font-weight: 600; }
+.tip-req .val.bad { color: var(--col-bad); font-weight: 700; }
+
+.tip-mod { color: var(--col-mod); font-size: 12px; padding: 1px 0; }
+.tip-mod.rune { color: var(--col-rune); }
+.tip-mod.enchant { color: #d6ba7b; }
+.tip-mod .roll-val { color: #becdff; font-weight: 600; }
+.tip-mod .roll-range { color: #848287; font-size: 10.5px; }
+
+/* Alt Inspect Recessed Columns: PREFIX/SUFFIX left | Mod | T1..T10 right */
+.tip-adv-row {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) 30px;
+  gap: 5px;
+  align-items: center;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(60, 52, 41, 0.25);
+}
+.tip-adv-row:last-child { border-bottom: 0; }
+.tip-gl {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 3px;
+  text-align: center;
+  background: #141311;
+  border: 1px solid var(--edge-iron-hi);
+  color: var(--txt-dim);
+}
+.tip-gl.prefix { color: #e2b86a; border-color: rgba(226, 184, 106, 0.42); }
+.tip-gl.suffix { color: #8eb5f5; border-color: rgba(142, 181, 245, 0.42); }
+.tip-gl.rune   { color: var(--col-rune); border-color: rgba(104, 196, 174, 0.42); }
+.tip-gr {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 2px;
+  text-align: center;
+  background: #161411;
+  border: 1px solid var(--edge-bronze-dim);
+  color: var(--txt-gold-hi);
+}
+.tip-gr.unknown { color: var(--txt-muted); border-color: var(--edge-iron); }
+
+.tip-adv-note { font-size: 10px; color: var(--txt-muted); font-style: italic; margin-top: 4px; }
+.tip-corrupted { font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--col-corrupt); margin-top: 3px; }
+.tip-flavour { font-style: italic; font-size: 11.5px; color: #b5652c; padding: 2px 8px; }
+.tip-warn { margin-top: 5px; font-size: 10.5px; color: var(--col-warn); background: rgba(229, 178, 84, 0.09); border: 1px solid rgba(229, 178, 84, 0.35); padding: 2px 6px; }
+
+/* Two-part tactile ALT | INSPECT and SHIFT | COMPARE badges (Reference Image 2!) */
+.tip-footer {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-top: 1px solid var(--edge-iron);
+  background: #0d0c0b;
+}
+.key-chip {
+  display: inline-flex;
+  align-items: stretch;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--edge-bronze-dim);
+  overflow: hidden;
+}
+.key-chip .k {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--txt-gold-hi);
+  background: #231e16;
+  padding: 2px 5px;
+  border-right: 1px solid var(--edge-bronze-dim);
+}
+.key-chip .l { color: var(--txt-dim); background: #12110f; padding: 2px 6px; }
+.key-chip.active { border-color: var(--edge-gold); }
+.key-chip.active .l { color: var(--txt-bright); }
+
+/* Floating Auto "If equipped in <slot>" Diff Box beside hovered unequipped item */
+.tip-diff-box {
+  min-width: 215px;
+  max-width: 260px;
+  background: rgba(10, 10, 10, 0.96);
+  border: 1px solid var(--edge-bronze);
+  box-shadow: 0 0 0 1px #020202, 0 12px 32px rgba(0, 0, 0, 0.85);
+  padding: 7px 9px;
+  text-align: left;
+  font-size: 11.5px;
+}
+.tip-diff-head {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--txt-gold);
+  border-bottom: 1px solid var(--edge-bronze-dim);
+  padding-bottom: 3px;
+  margin-bottom: 5px;
+}
+.tip-diff-row { display: flex; justify-content: space-between; gap: 10px; padding: 1.5px 0; }
+.tip-diff-row .k { color: var(--txt-dim); }
+.tip-diff-row .d { font-family: var(--font-mono); font-weight: 700; white-space: nowrap; }
+.tip-diff-row .d.pos { color: var(--col-good); }
+.tip-diff-row .d.neg { color: var(--col-bad); }
+.tip-diff-row .d.zero { color: var(--txt-muted); }

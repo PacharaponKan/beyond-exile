@@ -1,0 +1,145 @@
+/* ============================================================================
+   Combat Configuration Workspace (Step 2)
+   Follows Locked PoE2 Design System — zero fake toggles, every control maps 1:1
+   to verified PoB2 `CONFIG_REGISTRY` keys & `bridge.lua` applied/effective state.
+   ============================================================================ */
+
+.cfg-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cfg-profiles {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.cfg-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cfg-filter-bar input[type="search"] { flex: 1; min-width: 180px; }
+
+.cfg-cats {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--edge-bronze-dim);
+  padding-bottom: 8px;
+}
+
+.cfg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cfg-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--edge-iron);
+  border-left: 3px solid transparent;
+  background: linear-gradient(90deg, #161512 0%, #10100e 100%);
+}
+.cfg-row:hover { border-color: var(--edge-bronze-dim); }
+.cfg-row.is-modified {
+  border-left-color: var(--edge-gold);
+  background: linear-gradient(90deg, #211c13 0%, #12110e 100%);
+}
+.cfg-row.is-conflict {
+  border-left-color: var(--col-bad);
+  background: linear-gradient(90deg, #281514 0%, #130e0e 100%);
+}
+.cfg-row.is-dep-off { opacity: 0.62; }
+
+.cfg-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--txt-bright);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cfg-desc { font-size: 11px; color: var(--txt-muted); margin-top: 2px; }
+.cfg-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--txt-dim);
+}
+.cfg-eff { color: var(--col-good); }
+.cfg-warn-txt { color: var(--col-warn); }
+
+.cfg-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Tactile Forged Switch for Boolean Conditions */
+.poe-switch {
+  position: relative;
+  width: 38px;
+  height: 20px;
+  border: 1px solid var(--edge-iron-hi);
+  background: var(--mat-well);
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 110ms ease, background 110ms ease;
+}
+.poe-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 14px; height: 14px;
+  background: #6c6457;
+  border: 1px solid #2b2722;
+  transition: transform 110ms ease, background 110ms ease;
+}
+.poe-switch[aria-checked="true"] {
+  border-color: var(--edge-gold);
+  background: #2e2414;
+}
+.poe-switch[aria-checked="true"]::after {
+  transform: translateX(18px);
+  background: var(--edge-gold-bright);
+  border-color: #6b5324;
+}
+
+.cfg-diag-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.cfg-diag-box {
+  background: var(--mat-well);
+  border: 1px solid var(--edge-iron);
+  padding: 8px 10px;
+  font-size: 11.5px;
+}
+.cfg-diag-box h4 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--txt-gold);
+}
+.cfg-kv { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid rgba(43, 41, 36, 0.5); font-family: var(--font-mono); font-size: 10.5px; }
+
+@media (max-width: 860px) {
+  .cfg-diag-grid { grid-template-columns: 1fr; }
+}

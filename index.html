@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beyond Exile — Path of Exile 2 Build Planner</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/styles/design-system.css">
+  <link rel="stylesheet" href="./src/styles/layout.css">
+  <link rel="stylesheet" href="./src/styles/components.css">
+  <link rel="stylesheet" href="./src/styles/items.css">
+  <link rel="stylesheet" href="./src/styles/skills.css">
+  <link rel="stylesheet" href="./src/styles/config.css">
+  <link rel="stylesheet" href="./src/styles/tree.css">
+  <link rel="stylesheet" href="./src/styles/calc.css">
+  <link rel="stylesheet" href="./src/styles/tooltip.css">
+  <link rel=stylesheet href=./src/styles/compare.css>
+  <link rel="stylesheet" href="./src/styles/cathedral.css">
+</head>
+<body>
+  <div id="app-shell"></div>
+
+  <!-- Native PoE2 Tooltip Layer (Items: Normal/Alt/If-Equipped/Shift + Skill/Support Gems) -->
+  <div id="poe-tooltip-layer" class="is-hidden" role="tooltip"></div>
+
+  <!-- Right-Click Item Context Menu -->
+  <div id="poe-ctx-menu" class="is-hidden" role="menu"></div>
+
+  <!-- Character Setup Modal -->
+  <dialog id="dlg-character" class="poe-dialog">
+    <div class="dlg-head">
+      <span class="dlg-title"></span>
+      <button type="button" class="dlg-close" aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body"></div>
+  </dialog>
+
+  <!-- Paste / Edit Item Modal (with live Item Artwork preview) -->
+  <dialog id="dlg-item" class="poe-dialog">
+    <div class="dlg-head">
+      <span class="dlg-title"></span>
+      <button type="button" class="dlg-close" aria-label="Close">×</button>
+    </div>
+    <div class="dlg-body">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <label id="dlg-item-target-lbl" for="dlg-item-target" style="font-size:11.5px;color:var(--txt-dim);min-width:78px;"></label>
+        <select id="dlg-item-target" class="poe-select" style="flex:1;"></select>
+      </div>
+      <div id="dlg-item-art-preview" style="display:none;align-items:center;gap:10px;padding:6px 8px;background:var(--mat-well);border:1px solid var(--edge-bronze-dim);"></div>
+      <textarea id="dlg-item-text" class="poe-textarea" style="min-height:210px;font-family:var(--font-mono);font-size:11.5px;" spellcheck="false"></textarea>
+      <div id="dlg-item-err" class="dlg-error" role="alert"></div>
+      <div class="dlg-actions">
+        <button type="button" id="dlg-item-cancel" class="btn-iron"></button>
+        <button type="button" id="dlg-item-apply" class="btn-iron primary"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Gemcutting-Inspired Gem Picker Modal (Reference Image 3) -->
+  <dialog id="dlg-gem-picker" class="gem-picker-dlg">
+    <div class="dlg-head">
+      <span class="dlg-title"></span>
+      <button type="button" class="dlg-close" aria-label="Close">×</button>
+    </div>
+    <div class="gp-layout">
+      <div id="gp-rail" class="gp-rail"></div>
+      <div class="gp-main">
+        <div class="gp-search-bar">
+          <input id="gp-search" type="search" class="poe-input" style="flex:1;">
+          <button type="button" class="btn-iron compact" data-gp-color="all" aria-pressed="true">All</button>
+          <button type="button" class="btn-iron compact" data-gp-color="r" aria-pressed="false" style="color:var(--col-str)">STR</button>
+          <button type="button" class="btn-iron compact" data-gp-color="g" aria-pressed="false" style="color:var(--col-dex)">DEX</button>
+          <button type="button" class="btn-iron compact" data-gp-color="b" aria-pressed="false" style="color:var(--col-int)">INT</button>
+        </div>
+        <div id="gp-grid-scroll" class="gp-grid-scroll"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/main.mjs"></script>
+</body>
+</html>

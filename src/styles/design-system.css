@@ -1,0 +1,156 @@
+/* ============================================================================
+   Wraeclast Native Planner — Original PoE2-Inspired Design System
+   Crafted from visual & material analysis of real PoE2 in-game interfaces:
+   - Forged dark gunmetal-iron rails with subtle etched filigree geometry
+   - Layered double-bevel frames (thick dark iron outer + hairline bronze inner)
+   - Sculpted stone KPI plaques, circular attribute medallions, glyph resistance badges
+   - Ornate double-line corner-finial rarity headers (Normal/Magic/Rare/Unique)
+   - Zero copied game assets, zero SaaS cards, zero ads, zero glassmorphism.
+   ============================================================================ */
+
+:root {
+  /* Core Iron / Stone / Obsidian Material Ladder */
+  --mat-void: #070708;
+  --mat-obsidian: #0c0c0b;
+  --mat-iron-deep: #111110;
+  --mat-iron: #161513;
+  --mat-stone: #1a1815;
+  --mat-stone-hi: #22201b;
+  --mat-well: #09090a;
+  --mat-well-hi: #12110f;
+
+  /* Sculpted Metal Edges & Hairlines */
+  --edge-shadow: #040404;
+  --edge-iron: #2b2924;
+  --edge-iron-hi: #3c382f;
+  --edge-bronze-dim: #463a2a;
+  --edge-bronze: #6b563a;
+  --edge-bronze-hi: #9e7f50;
+  --edge-gold: #c9a45f;
+  --edge-gold-bright: #ebd29b;
+
+  /* Text Hierarchy (high-contrast antique cream + warm muted stone) */
+  --txt-bright: #f2ead8;
+  --txt-cream: #ded3bc;
+  --txt-dim: #a69a84;
+  --txt-muted: #7b7263;
+  --txt-gold: #d8b873;
+  --txt-gold-hi: #f0d797;
+
+  /* PoE2 Rarity Palette */
+  --rar-normal: #c8c8c8;
+  --rar-normal-edge: #6f6d68;
+  --rar-normal-head: linear-gradient(180deg, #32312e 0%, #1d1c1a 100%);
+  --rar-magic: #7e9cf5;
+  --rar-magic-edge: #4e6cb8;
+  --rar-magic-head: linear-gradient(180deg, #1d2c54 0%, #10172d 100%);
+  --rar-rare: #f2cf6c;
+  --rar-rare-edge: #9d7e3c;
+  --rar-rare-head: radial-gradient(ellipse at 50% 45%, #4a3a18 0%, #20190b 100%);
+  --rar-unique: #d47430;
+  --rar-unique-edge: #944e1e;
+  --rar-unique-head: radial-gradient(ellipse at 50% 45%, #4c260f 0%, #1e1007 100%);
+
+  /* Semantic / Elemental / Attribute Colors */
+  --col-life: #c94648;
+  --col-es: #69b8e0;
+  --col-mana: #4b82db;
+  --col-spirit: #d4ab52;
+  --col-str: #d15852;
+  --col-dex: #5ec27e;
+  --col-int: #669ee8;
+  --col-fire: #e07641;
+  --col-cold: #6cb4ec;
+  --col-light: #e8c954;
+  --col-chaos: #b46ae0;
+  --col-mod: #8c9eff;
+  --col-aug: #a6bcff;
+  --col-rune: #68c4ae;
+  --col-corrupt: #d63535;
+  --col-good: #62d18a;
+  --col-bad: #e36a63;
+  --col-warn: #e5b254;
+  --col-set1: #cf564e;
+  --col-set2: #4eb878;
+
+  /* Typography — local system serif/sans with Thai support, zero CDN */
+  --font-display: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", "Leelawadee UI", "Noto Sans Thai", serif;
+  --font-body: "Segoe UI", "Leelawadee UI", "Noto Sans Thai", Tahoma, system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  /* Tactile Engraved Textures (subtle — never noisy) */
+  --tex-rail:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 6px),
+    linear-gradient(180deg, #1a1815 0%, #0f0e0d 100%);
+  --tex-stone-panel:
+    radial-gradient(ellipse at 50% 0%, rgba(158, 127, 80, 0.065), transparent 58%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.01) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #161512 0%, #0d0d0c 100%);
+  --tex-plaque:
+    linear-gradient(180deg, #211f1a 0%, #151411 65%, #11100e 100%);
+  --tex-filigree-bar:
+    repeating-linear-gradient(135deg, rgba(158, 127, 80, 0.055) 0 1px, transparent 1px 11px),
+    repeating-linear-gradient(45deg, rgba(158, 127, 80, 0.055) 0 1px, transparent 1px 11px),
+    linear-gradient(180deg, #1d1b17 0%, #0f0e0c 100%);
+
+  /* Layered Double-Bevel Frames */
+  --bevel-frame:
+    inset 0 1px 0 rgba(235, 210, 155, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.72),
+    0 0 0 1px var(--edge-shadow);
+  --bevel-recess:
+    inset 0 2px 6px rgba(0, 0, 0, 0.75),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --bevel-plaque:
+    inset 0 1px 0 rgba(235, 210, 155, 0.11),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 1px 3px rgba(0, 0, 0, 0.55);
+
+  /* Layout Dimensions (Locked Product Architecture) */
+  --hdr-row1-h: 42px;
+  --hdr-row2-h: 44px;
+  --hdr-total-h: 86px;
+  --rail-w: 280px;
+  --insp-w: 332px;
+
+  /* Z Layers */
+  --z-header: 30;
+  --z-pane: 20;
+  --z-drawer: 45;
+  --z-modal: 80;
+  --z-tooltip: 120;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--mat-void);
+  color: var(--txt-cream);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.38;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font-family: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Subtle dark scrollbars */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #0a0a0b; }
+::-webkit-scrollbar-thumb { background: #362e23; border: 1px solid #12100d; }
+::-webkit-scrollbar-thumb:hover { background: #5a4932; }
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--edge-gold-bright);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

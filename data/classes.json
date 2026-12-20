@@ -1,0 +1,193 @@
+{
+  "source": "PathOfBuildingCommunity/PathOfBuilding-PoE2 TreeData/1_0/tree.lua (2e216b11fc941eb494bbd5ac59c4d72723766a0d)",
+  "classes": [
+    {
+      "name": "Ranger",
+      "baseStr": 7,
+      "baseDex": 15,
+      "baseInt": 7,
+      "ascendancies": [
+        {
+          "id": "Deadeye",
+          "name": "Deadeye"
+        },
+        {
+          "id": "Pathfinder",
+          "name": "Pathfinder"
+        }
+      ]
+    },
+    {
+      "name": "Huntress",
+      "baseStr": 7,
+      "baseDex": 15,
+      "baseInt": 7,
+      "ascendancies": [
+        {
+          "id": "Amazon",
+          "name": "Amazon"
+        },
+        {
+          "id": "Spirit Walker",
+          "name": "Spirit Walker"
+        },
+        {
+          "id": "Ritualist",
+          "name": "Ritualist"
+        }
+      ]
+    },
+    {
+      "name": "Warrior",
+      "baseStr": 15,
+      "baseDex": 7,
+      "baseInt": 7,
+      "ascendancies": [
+        {
+          "id": "Titan",
+          "name": "Titan"
+        },
+        {
+          "id": "Warbringer",
+          "name": "Warbringer"
+        },
+        {
+          "id": "Smith of Kitava",
+          "name": "Smith of Kitava"
+        }
+      ]
+    },
+    {
+      "name": "Duelist",
+      "baseStr": 11,
+      "baseDex": 11,
+      "baseInt": 7,
+      "ascendancies": [
+        {
+          "id": "Master at Arms",
+          "name": "Master at Arms"
+        },
+        {
+          "id": "Knight",
+          "name": "Knight"
+        }
+      ]
+    },
+    {
+      "name": "Mercenary",
+      "baseStr": 11,
+      "baseDex": 11,
+      "baseInt": 7,
+      "ascendancies": [
+        {
+          "id": "Tactician",
+          "name": "Tactician"
+        },
+        {
+          "id": "Witchhunter",
+          "name": "Witchhunter"
+        },
+        {
+          "id": "Gemling Legionnaire",
+          "name": "Gemling Legionnaire"
+        }
+      ]
+    },
+    {
+      "name": "Druid",
+      "baseStr": 11,
+      "baseDex": 7,
+      "baseInt": 11,
+      "ascendancies": [
+        {
+          "id": "Oracle",
+          "name": "Oracle"
+        },
+        {
+          "id": "Shaman",
+          "name": "Shaman"
+        }
+      ]
+    },
+    {
+      "name": "Witch",
+      "baseStr": 7,
+      "baseDex": 7,
+      "baseInt": 15,
+      "ascendancies": [
+        {
+          "id": "Infernalist",
+          "name": "Infernalist"
+        },
+        {
+          "id": "Blood Mage",
+          "name": "Blood Mage"
+        },
+        {
+          "id": "Lich",
+          "name": "Lich"
+        },
+        {
+          "id": "Abyssal Lich",
+          "name": "Abyssal Lich"
+        }
+      ]
+    },
+    {
+      "name": "Sorceress",
+      "baseStr": 7,
+      "baseDex": 7,
+      "baseInt": 15,
+      "ascendancies": [
+        {
+          "id": "Stormweaver",
+          "name": "Stormweaver"
+        },
+        {
+          "id": "Chronomancer",
+          "name": "Chronomancer"
+        },
+        {
+          "id": "Disciple of Varashta",
+          "name": "Disciple of Varashta"
+        }
+      ]
+    },
+    {
+      "name": "Shadow",
+      "baseStr": 7,
+      "baseDex": 11,
+      "baseInt": 11,
+      "ascendancies": [
+        {
+          "id": "Assassin",
+          "name": "Assassin"
+        },
+        {
+          "id": "Infiltrator",
+          "name": "Infiltrator"
+        }
+      ]
+    },
+    {
+      "name": "Monk",
+      "baseStr": 7,
+      "baseDex": 11,
+      "baseInt": 11,
+      "ascendancies": [
+        {
+          "id": "Martial Artist",
+          "name": "Martial Artist"
+        },
+        {
+          "id": "Invoker",
+          "name": "Invoker"
+        },
+        {
+          "id": "Acolyte of Chayula",
+          "name": "Acolyte of Chayula"
+        }
+      ]
+    }
+  ]
+}

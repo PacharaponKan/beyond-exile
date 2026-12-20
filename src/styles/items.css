@@ -1,0 +1,326 @@
+/* ============================================================================
+   Overview & Items Workspace (ZERO Stash Grid 12x12 / ZERO Backpack 12x5!)
+   Dense, fast, searchable planner workflows styled in PoE2 material language.
+   ============================================================================ */
+
+/* ---- Overview Workspace ---- */
+.ov-stack { display: flex; flex-direction: column; gap: 12px; }
+
+.ov-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ov-char-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ov-crest {
+  width: 44px; height: 44px; flex: 0 0 44px;
+  display: grid; place-items: center;
+  border: 1px solid var(--edge-bronze-hi);
+  background: radial-gradient(circle at 50% 35%, #2b2316 0%, #0f0e0c 100%);
+  box-shadow: inset 0 0 12px rgba(201, 164, 95, 0.15);
+  color: var(--edge-gold-bright);
+}
+.ov-crest svg { width: 24px; height: 24px; }
+.ov-char-name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--txt-gold-hi);
+  line-height: 1.15;
+}
+.ov-char-sub { font-size: 12px; color: var(--txt-dim); }
+
+.ov-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 12px;
+}
+
+.ov-warn-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: rgba(229, 178, 84, 0.09);
+  border: 1px solid rgba(229, 178, 84, 0.42);
+  color: var(--col-warn);
+  font-size: 12px;
+}
+
+/* ---- Items Workspace ---- */
+.items-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.toolbar-cluster { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* Equipped Semantic List (default fast planner mode) */
+.equip-list { display: flex; flex-direction: column; gap: 3px; }
+.equip-row {
+  display: grid;
+  grid-template-columns: 94px 32px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--edge-iron);
+  border-left: 3px solid var(--edge-iron-hi);
+  background: linear-gradient(90deg, #171613 0%, #10100f 100%);
+  cursor: pointer;
+  transition: border-color 100ms ease, background 100ms ease;
+}
+.equip-row:hover { border-color: var(--edge-bronze-hi); background: #1d1a16; }
+.equip-row.is-selected { border-color: var(--edge-gold); background: rgba(201, 164, 95, 0.11); }
+.equip-row.is-drag-over { border-color: var(--col-good); background: rgba(98, 209, 138, 0.14); box-shadow: inset 0 0 12px rgba(98, 209, 138, 0.24); }
+.equip-row.is-drag-invalid { border-color: var(--col-bad); background: rgba(227, 106, 99, 0.12); box-shadow: inset 0 0 12px rgba(227, 106, 99, 0.22); }
+.poe-plate.coll-drop-zone.is-drop-ready {
+  border-color: var(--col-good);
+  box-shadow: inset 0 0 18px rgba(98, 209, 138, 0.18);
+}
+.equip-row[data-rarity="Normal"] { border-left-color: var(--rar-normal-edge); }
+.equip-row[data-rarity="Magic"]  { border-left-color: var(--rar-magic-edge); }
+.equip-row[data-rarity="Rare"]   { border-left-color: var(--rar-rare-edge); }
+.equip-row[data-rarity="Unique"] { border-left-color: var(--rar-unique-edge); }
+
+.equip-row-slot { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--txt-muted); white-space: nowrap; }
+/* Artwork preservation: transparent aspect-ratio contain, zero stretching! */
+.art-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.72));
+}
+.equip-row-icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--txt-muted);
+  padding: 2px;
+  background: var(--mat-well);
+  border: 1px solid var(--edge-iron);
+  flex-shrink: 0;
+}
+.equip-row-icon .art-img,
+.coll-icon .art-img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.equip-row-icon svg { width: 18px; height: 18px; }
+.equip-row[data-rarity="Rare"] .equip-row-icon   { color: var(--rar-rare); border-color: rgba(157, 126, 60, 0.45); }
+.equip-row[data-rarity="Magic"] .equip-row-icon  { color: var(--rar-magic); border-color: rgba(78, 108, 184, 0.45); }
+.equip-row[data-rarity="Unique"] .equip-row-icon { color: var(--rar-unique); border-color: rgba(148, 78, 30, 0.55); }
+.equip-row[data-rarity="Normal"] .equip-row-icon { color: var(--rar-normal); }
+
+.doll-art-box {
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px;
+  pointer-events: none;
+}
+.doll-art-box .art-img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+/* Let artwork naturally fill available slot area above text (no artificial tiny caps) */
+.doll-wrap.no-names .doll-slot .doll-art-box {
+  max-height: none;
+  padding: 3px;
+}
+/* Jewelry slots (44x44px) are too small for text labels: artwork fills slot cleanly, tooltip shows full name */
+.doll-slot[data-pos="amulet"] .doll-slot-name,
+.doll-slot[data-pos="ring1"] .doll-slot-name,
+.doll-slot[data-pos="ring2"] .doll-slot-name,
+.doll-slot[data-pos="amulet"] .doll-slot-tag,
+.doll-slot[data-pos="ring1"] .doll-slot-tag,
+.doll-slot[data-pos="ring2"] .doll-slot-tag {
+  display: none;
+}
+
+/* Embedded Skills workspace inside Overview */
+#view-overview > #view-skills {
+  gap: 8px;
+}
+
+.coll-icon {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px;
+  background: var(--mat-well);
+  border: 1px solid var(--edge-iron);
+  flex-shrink: 0;
+}
+.coll-icon svg { width: 18px; height: 18px; }
+.coll-row[data-rarity="Rare"] .coll-icon   { color: var(--rar-rare); border-color: rgba(157, 126, 60, 0.45); }
+.coll-row[data-rarity="Magic"] .coll-icon  { color: var(--rar-magic); border-color: rgba(78, 108, 184, 0.45); }
+.coll-row[data-rarity="Unique"] .coll-icon { color: var(--rar-unique); border-color: rgba(148, 78, 30, 0.55); }
+.coll-row[data-rarity="Normal"] .coll-icon { color: var(--rar-normal); }
+
+.equip-row-info { min-width: 0; }
+.equip-row-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--txt-muted); }
+.equip-row[data-rarity="Normal"] .equip-row-name { color: var(--rar-normal); }
+.equip-row[data-rarity="Magic"] .equip-row-name  { color: var(--rar-magic); }
+.equip-row[data-rarity="Rare"] .equip-row-name   { color: var(--rar-rare); }
+.equip-row[data-rarity="Unique"] .equip-row-name { color: var(--rar-unique); }
+.equip-row-base { font-size: 10.5px; color: var(--txt-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.equip-row-stat { font-family: var(--font-mono); font-size: 11px; color: var(--txt-gold); white-space: nowrap; }
+.equip-row-tags { display: flex; gap: 4px; align-items: center; }
+
+/* Compact PoE2 Paper Doll (toggleable inside Items & shown compactly on Overview) */
+.doll-wrap {
+  display: grid;
+  grid-template-columns: 92px 44px 46px 46px 44px 92px;
+  grid-template-rows: 20px 44px 44px 44px 44px 6px 66px;
+  gap: 5px;
+  justify-content: center;
+  padding: 6px;
+  background: var(--mat-well);
+  border: 1px solid var(--edge-iron);
+  box-shadow: var(--bevel-recess);
+}
+.doll-ws-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.doll-ws-pair.left  { grid-column: 1; grid-row: 1; }
+.doll-ws-pair.right { grid-column: 6; grid-row: 1; }
+.doll-ws-tab {
+  border: 1px solid var(--edge-bronze-dim); border-bottom: 0;
+  background: #141210; color: var(--txt-muted);
+  font-family: var(--font-display); font-size: 10.5px; font-weight: 700; cursor: pointer;
+}
+.doll-ws-tab[aria-pressed="true"][data-set="1"] { background: #3f1c19; border-color: var(--col-set1); color: #ffccc8; }
+.doll-ws-tab[aria-pressed="true"][data-set="2"] { background: #193b25; border-color: var(--col-set2); color: #c4f7d6; }
+
+.doll-slot {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 4px; border: 1px solid var(--edge-iron-hi);
+  background: radial-gradient(circle at 50% 40%, #171512 0%, #09090a 100%);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+  cursor: pointer; overflow: hidden; text-align: center;
+}
+.doll-slot:hover { border-color: var(--edge-bronze-hi); }
+.doll-slot.is-selected { border-color: var(--edge-gold-bright); box-shadow: inset 0 0 0 1px rgba(235, 210, 155, 0.45); }
+.doll-slot.is-drag-over { border-color: var(--col-good); box-shadow: inset 0 0 14px rgba(98, 209, 138, 0.3); }
+.doll-slot.is-drag-invalid { border-color: var(--col-bad); box-shadow: inset 0 0 14px rgba(227, 106, 99, 0.3); }
+.doll-slot[data-rarity="Normal"] { border-color: var(--rar-normal-edge); background: radial-gradient(circle at 50% 35%, #23221f 0%, #0c0c0b 100%); }
+.doll-slot[data-rarity="Magic"]  { border-color: var(--rar-magic-edge);  background: radial-gradient(circle at 50% 35%, #172342 0%, #0b0d14 100%); }
+.doll-slot[data-rarity="Rare"]   { border-color: var(--rar-rare-edge);   background: radial-gradient(circle at 50% 35%, #2f2511 0%, #100d09 100%); }
+.doll-slot[data-rarity="Unique"] { border-color: var(--rar-unique-edge); background: radial-gradient(circle at 50% 35%, #30190a 0%, #100a06 100%); }
+
+.doll-slot[data-pos="weapon1"] { grid-column: 1; grid-row: 2 / 6; }
+.doll-slot[data-pos="weapon2"] { grid-column: 6; grid-row: 2 / 6; }
+.doll-slot[data-pos="helm"]    { grid-column: 3 / 5; grid-row: 1 / 3; }
+.doll-slot[data-pos="amulet"]  { grid-column: 5; grid-row: 2; }
+.doll-slot[data-pos="body"]    { grid-column: 3 / 5; grid-row: 3 / 6; }
+.doll-slot[data-pos="ring1"]   { grid-column: 2; grid-row: 4; }
+.doll-slot[data-pos="ring2"]   { grid-column: 5; grid-row: 4; }
+.doll-slot[data-pos="gloves"]  { grid-column: 1; grid-row: 7; }
+.doll-slot[data-pos="belt"]    { grid-column: 3 / 5; grid-row: 7; height: 50px; align-self: center; }
+.doll-slot[data-pos="boots"]   { grid-column: 6; grid-row: 7; }
+
+.doll-slot svg { width: 22px; height: 22px; color: rgba(123, 114, 99, 0.36); pointer-events: none; }
+.doll-slot[data-rarity="Rare"] svg   { color: var(--rar-rare); }
+.doll-slot[data-rarity="Magic"] svg  { color: var(--rar-magic); }
+.doll-slot[data-rarity="Unique"] svg { color: var(--rar-unique); }
+.doll-slot[data-rarity="Normal"] svg { color: var(--rar-normal); }
+.doll-slot-lbl { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--txt-muted); margin-top: 2px; pointer-events: none; }
+.doll-slot-name { font-size: 9px; font-weight: 600; line-height: 1.15; margin-top: 2px; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; flex-shrink: 0; }
+.doll-slot[data-rarity="Rare"] .doll-slot-name   { color: var(--rar-rare); }
+.doll-slot[data-rarity="Magic"] .doll-slot-name  { color: var(--rar-magic); }
+.doll-slot[data-rarity="Unique"] .doll-slot-name { color: var(--rar-unique); }
+.doll-slot[data-rarity="Normal"] .doll-slot-name { color: var(--rar-normal); }
+.doll-slot-tag { font-family: var(--font-mono); font-size: 8.5px; color: var(--txt-gold-hi); background: rgba(0, 0, 0, 0.65); padding: 0 3px; margin-top: 2px; pointer-events: none; }
+
+/* ---- Searchable Item Collection (Replaces 12x12 Stash Grid & 12x5 Backpack!) ---- */
+.coll-filters {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) auto auto auto;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.coll-list { display: flex; flex-direction: column; gap: 3px; }
+.coll-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 9px;
+  border: 1px solid var(--edge-iron);
+  border-left: 3px solid var(--edge-iron-hi);
+  background: linear-gradient(90deg, #171612 0%, #100f0e 100%);
+  cursor: pointer;
+  transition: border-color 100ms ease, background 100ms ease;
+}
+.coll-row:hover { border-color: var(--edge-bronze-hi); background: #1e1b16; }
+.coll-row.is-selected { border-color: var(--edge-gold); background: rgba(201, 164, 95, 0.12); }
+.coll-row[data-rarity="Normal"] { border-left-color: var(--rar-normal-edge); }
+.coll-row[data-rarity="Magic"]  { border-left-color: var(--rar-magic-edge); }
+.coll-row[data-rarity="Rare"]   { border-left-color: var(--rar-rare-edge); }
+.coll-row[data-rarity="Unique"] { border-left-color: var(--rar-unique-edge); }
+.coll-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coll-row[data-rarity="Rare"] .coll-name   { color: var(--rar-rare); }
+.coll-row[data-rarity="Magic"] .coll-name  { color: var(--rar-magic); }
+.coll-row[data-rarity="Unique"] .coll-name { color: var(--rar-unique); }
+.coll-row[data-rarity="Normal"] .coll-name { color: var(--rar-normal); }
+.coll-meta { font-size: 11px; color: var(--txt-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coll-stat { font-family: var(--font-mono); font-size: 11px; color: var(--txt-gold); white-space: nowrap; }
+.coll-actions { display: flex; gap: 4px; }
+
+.tag-badge {
+  display: inline-block;
+  font-size: 9.5px;
+  font-family: var(--font-mono);
+  padding: 0 4px;
+  border: 1px solid var(--edge-bronze-dim);
+  color: var(--txt-dim);
+}
+.tag-badge.corrupt { border-color: rgba(214, 53, 53, 0.6); color: #f58888; }
+.tag-badge.unparsed { border-color: rgba(229, 178, 84, 0.55); color: var(--col-warn); }
+
+.empty-hint {
+  padding: 18px;
+  text-align: center;
+  color: var(--txt-muted);
+  border: 1px dashed var(--edge-bronze-dim);
+  font-size: 12px;
+}
+
+@media (max-width: 980px) {
+  .ov-grid-2 { grid-template-columns: 1fr; }
+  .coll-filters { grid-template-columns: 1fr 1fr; }
+  .equip-row { grid-template-columns: 74px 22px minmax(0, 1fr) auto; }
+  .equip-row-tags { display: none; }
+}
+@media (max-width: 480px) {
+  .doll-wrap {
+    grid-template-columns: 66px 34px 36px 36px 34px 66px;
+    grid-template-rows: 18px 36px 36px 36px 36px 5px 56px;
+    gap: 3px;
+  }
+}

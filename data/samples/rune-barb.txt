@@ -1,0 +1,36 @@
+Item Class: Two Hand Swords
+Rarity: Rare
+Rune Barb
+Dread Longsword
+--------
+Quality: +5% (augmented)
+Physical Damage: 93-185 (augmented)
+Lightning Damage: 11-178 (lightning)
+Critical Hit Chance: 6.80% (augmented)
+Attacks per Second: 1.44 (augmented)
+--------
+Requires: Level 61, 60 (augmented) Str, 42 (augmented) Dex
+--------
+Sockets: S S 
+--------
+Item Level: 70
+--------
+14% increased Physical Damage (rune)
+Adds 1 to 10 Lightning Damage (rune)
+--------
+{ Implicit Modifier }
+Intimidate enemies in your Presence on kill
+--------
+{ Prefix Modifier "Discharging" (Tier: 3) — Damage, Elemental, Lightning, Attack }
+Adds 10(1-12) to 168(154-212) Lightning Damage
+{ Prefix Modifier "Reaver's" (Tier: 6) — Damage, Physical, Attack }
+25(25-34)% increased Physical Damage
++52(47-72) to Accuracy Rating
+{ Prefix Modifier "Polished" (Tier: 7) — Damage, Physical, Attack }
+Adds 10(7-11) to 15(14-21) Physical Damage
+{ Suffix Modifier "of Enveloping" (Tier: 5) — Mana }
+Gain 12(10-14) Mana per enemy killed
+{ Suffix Modifier "of Fame" (Tier: 3) — Attack, Speed }
+20(20-22)% increased Attack Speed
+{ Suffix Modifier "of Disaster" (Tier: 4) — Attack, Critical }
+36(27-36)% increased Critical Hit Chance

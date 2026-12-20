@@ -1,0 +1,15 @@
+{
+  "name": "wraeclast-native-planner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Brand-new Native PoE2 Build Planner — Slice 1 (Foundation & Game Feel Proof)",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "check:core": "node scripts/check-core.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
