@@ -22,6 +22,13 @@ for (const path of Object.keys(files)) {
   }
 }
 const hash = verify("pob-core.bin", files);
+const core = readFileSync(asset("pob-core.bin"));
+for (let i = 0; i < 5; i++) {
+  const part = asset("pob-core-" + i + ".bin");
+  const bytes = core.subarray(Math.floor(i * core.length / 5), Math.floor((i + 1) * core.length / 5));
+  if (write) writeFileSync(part, bytes);
+  assert.ok(readFileSync(part).equals(bytes), "Outdated chunk " + i);
+}
 const worker = asset("pob-worker.js");
 const source = readFileSync(worker, "utf8");
 const pattern = /const bundleVersion = "([a-f0-9]+)"/;

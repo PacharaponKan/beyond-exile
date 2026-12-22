@@ -4349,6 +4349,19 @@ var import_wasmoon = __toESM(require_dist());
 var runtime;
 // Regenerate with node scripts/check-engine-cache.mjs --build after replacing pob.bin.
 const bundleVersion = "681d0cb09c468369fe2ab42e9e3708c80d9c414b8950121d478d1b4ea5fd5be1";
+async function downloadBundle() {
+  // Keep the complete file as a fallback for older deployments and failed requests.
+  try {
+    const parts = await Promise.all(Array.from({ length: 5 }, async (_, i) => {
+      const part = await fetch("./pob-core-" + i + ".bin?v=" + bundleVersion, { priority: "high" });
+      if (!part.ok) throw Error("Missing PoB part");
+      return part.blob();
+    }));
+    return new Response(new Blob(parts));
+  } catch {
+    return fetch("./pob-core.bin", { priority: "high" });
+  }
+}
 async function loadBundle() {
   const key = new URL("./pob-core.bin?v=" + bundleVersion, location.href).href;
   let cache;
@@ -4359,7 +4372,7 @@ async function loadBundle() {
   } catch {
     // Private browsing, unavailable storage or damaged entry: use the network.
   }
-  const response = await fetch("./pob-core.bin", { priority: "high" });
+  const response = await downloadBundle();
   if (!response.ok) throw Error("Missing PoB bundle");
   const copy = cache ? response.clone() : null;
   const files = await unpack(response);
