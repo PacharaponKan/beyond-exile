@@ -4348,52 +4348,49 @@ ${traceback}`;
 var import_wasmoon = __toESM(require_dist());
 var runtime;
 // Regenerate with node scripts/check-engine-cache.mjs --build after replacing pob.bin.
-const bundleVersion = "87878c73427a6a966a4d46e53109e352e53235269131a06c5521a461fd46fc62";
+const bundleVersion = "4b6298b62128cf0d25e4f0705eb1e5433cf9f55101dacf55993757470b934656";
 let acceptEarly;
-let earlyBundle = new URL(location.href).searchParams.has("early")
+let earlyBundle = new URL(location.href).searchParams.get("early") === "2"
   ? new Promise(resolve => { acceptEarly = resolve; })
   : null;
 async function downloadBundle() {
-  // Keep the complete file as a fallback for older deployments and failed requests.
-  try {
-    const parts = await Promise.all(Array.from({ length: 5 }, async (_, i) => {
-      const part = await fetch("./pob-core-" + i + ".bin?v=" + bundleVersion, { priority: "high" });
-      if (!part.ok) throw Error("Missing PoB part");
-      return part.blob();
-    }));
-    return new Response(new Blob(parts));
-  } catch {
-    return fetch("./pob-core.bin", { priority: "high" });
-  }
+  const parts = await Promise.all([0, 1, 2].map(async i => {
+    const part = await fetch("./pob-br-" + i + ".bin?v=" + bundleVersion);
+    if (!part.ok) throw Error("Missing PoB part");
+    return part.blob();
+  }));
+  return new Blob(parts);
 }
+
 async function loadBundle() {
-  const key = new URL("./pob-core.bin?v=" + bundleVersion, location.href).href;
-  let cache;
-  try {
-    cache = await self.caches.open("beyond-exile-pob2");
-    const hit = await cache.match(key);
-    if (hit) return await unpack(hit);
-  } catch {
-    // Private browsing, unavailable storage or damaged entry: use the network.
-  }
+  const key = new URL("./pob-br.bin?v=" + bundleVersion, location.href).href;
   const pending = earlyBundle;
   earlyBundle = null;
-  const blob = await pending;
-  const response = blob ? new Response(blob) : await downloadBundle();
-  if (!response.ok) throw Error("Missing PoB bundle");
-  const copy = cache ? response.clone() : null;
-  const files = await unpack(response);
-  if (copy) saveBundle(cache, key, copy).catch(() => {}); // Storage is optional.
-  return files;
+  try {
+    const [{decompress}, cache] = await Promise.all([
+      import("./decode.js"),
+      self.caches?.open("beyond-exile-pob2").catch(() => null)
+    ]);
+    const hit = await cache?.match(key);
+    const data = hit || await pending || await downloadBundle();
+    const bytes = await data.arrayBuffer();
+    const files = JSON.parse(new TextDecoder().decode(decompress(new Uint8Array(bytes))));
+    if (!hit && cache) saveBundle(cache, key, bytes).catch(() => {});
+    return files;
+  } catch {
+    // Retain a single-file fallback for browsers unable to load the Brotli decoder.
+    const response = await fetch("./pob-core.bin");
+    if (!response.ok) throw Error("Missing PoB bundle");
+    return unpack(response);
+  }
 }
-async function saveBundle(cache, key, response) {
-  const bytes = await response.arrayBuffer();
+async function saveBundle(cache, key, bytes) {
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
   if (hex !== bundleVersion) return;
   await cache.put(key, new Response(bytes));
   for (const request of await cache.keys()) {
-    if (request.url !== key && new URL(request.url).pathname.match(/\/pob(?:-core)?\.bin$/)) {
+    if (request.url !== key && new URL(request.url).pathname.match(/\/pob(?:-core|-br)?\.bin$/)) {
       await cache.delete(request);
     }
   }
@@ -4406,6 +4403,13 @@ async function start() {
   const [wasm, files] = await Promise.all([factory.getLuaModule(), loadBundle()]);
   // The bundled bridge omits the optional treeVersion argument on the first
   // import. Select the bundled tree before applying attribute overrides.
+  // The web renderer builds its own connectors. Keep PoB node links but skip GPU geometry.
+  const tree = "src/Classes/PassiveTree.lua";
+  files[tree] = files[tree].replace("self:BuildConnector(node, other, connection)", "nil");
+  // Wasmoon uses Lua 5.4 integers. Avoid the LuaJIT split-word path for small flags.
+  const global = "src/Data/Global.lua";
+  files[global] = files[global].replace("local function and2(a, b)",
+    "local function and2(a, b) if a >= 0 and b >= 0 and a < 0x80000000 and b < 0x80000000 then return math.floor(a) & math.floor(b) end");
   const bridge = files["src/bridge.lua"];
   const firstImport = "input.nodes,{}, {}, {})";
   if (!bridge.includes(firstImport)) throw Error("Unexpected PoB2 tree import signature");

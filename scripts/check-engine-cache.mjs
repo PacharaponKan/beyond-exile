@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { gunzipSync, gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync, brotliCompressSync, brotliDecompressSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 
@@ -23,14 +23,17 @@ for (const path of Object.keys(files)) {
     delete files[path];
   }
 }
-const hash = verify("pob-core.bin", files);
-const core = readFileSync(asset("pob-core.bin"));
-for (let i = 0; i < 5; i++) {
-  const part = asset("pob-core-" + i + ".bin");
-  const bytes = core.subarray(Math.floor(i * core.length / 5), Math.floor((i + 1) * core.length / 5));
-  if (write) writeFileSync(part, bytes);
-  assert.ok(readFileSync(part).equals(bytes), "Outdated chunk " + i);
+verify("pob-core.bin", files);
+const raw = gunzipSync(readFileSync(asset("pob-core.bin")));
+if (write) {
+  const data = brotliCompressSync(raw);
+  for (let i = 0; i < 3; i++) {
+    writeFileSync(asset("pob-br-" + i + ".bin"), data.subarray(Math.floor(i * data.length / 3), Math.floor((i+1) * data.length / 3)));
+  }
 }
+const packed = Buffer.concat([0,1,2].map(i => readFileSync(asset("pob-br-" + i + ".bin"))));
+assert.ok(brotliDecompressSync(packed).equals(raw), "Brotli parts differ from the gzip fallback");
+const hash = createHash("sha256").update(packed).digest("hex");
 const worker = asset("pob-worker.js");
 const source = readFileSync(worker, "utf8");
 const pattern = /const bundleVersion = "([a-f0-9]+)"/;
