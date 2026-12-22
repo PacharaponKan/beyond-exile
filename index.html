@@ -5,7 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Beyond Exile — Path of Exile 2 Build Planner</title>
   <link rel="icon" href="data:,">
-  <script type="module" src="./src/engine-start.mjs"></script>
+  <script>
+    // Begin downloading the engine before module discovery and stylesheet loading.
+    try {
+      const worker = new Worker("./public/engine/pob-worker.js");
+      window.pobStartupWorker = worker;
+      worker.onerror = () => {
+        worker.terminate();
+        delete window.pobStartupWorker;
+      };
+    } catch { /* The engine client retries on demand. */ }
+  </script>
   <link rel="stylesheet" href="./src/styles/design-system.css">
   <link rel="stylesheet" href="./src/styles/layout.css">
   <link rel="stylesheet" href="./src/styles/components.css">

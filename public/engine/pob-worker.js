@@ -4347,10 +4347,10 @@ ${traceback}`;
 // pob-worker.js
 var import_wasmoon = __toESM(require_dist());
 var runtime;
-// Update this key with the SHA-256 of pob.bin whenever the bundle changes.
-const bundleVersion = "170267527e4085dd40b62db3abcfd8fa127a1a351056bb91511b554d344761c6";
+// Regenerate with node scripts/check-engine-cache.mjs --build after replacing pob.bin.
+const bundleVersion = "681d0cb09c468369fe2ab42e9e3708c80d9c414b8950121d478d1b4ea5fd5be1";
 async function loadBundle() {
-  const key = new URL("./pob.bin?v=" + bundleVersion, location.href).href;
+  const key = new URL("./pob-core.bin?v=" + bundleVersion, location.href).href;
   let cache;
   try {
     cache = await self.caches.open("beyond-exile-pob2");
@@ -4359,7 +4359,7 @@ async function loadBundle() {
   } catch {
     // Private browsing, unavailable storage or damaged entry: use the network.
   }
-  const response = await fetch("./pob.bin");
+  const response = await fetch("./pob-core.bin", { priority: "high" });
   if (!response.ok) throw Error("Missing PoB bundle");
   const copy = cache ? response.clone() : null;
   const files = await unpack(response);
@@ -4373,7 +4373,7 @@ async function saveBundle(cache, key, response) {
   if (hex !== bundleVersion) return;
   await cache.put(key, new Response(bytes));
   for (const request of await cache.keys()) {
-    if (request.url !== key && request.url.startsWith(key.split("?")[0] + "?v=")) {
+    if (request.url !== key && new URL(request.url).pathname.match(/\/pob(?:-core)?\.bin$/)) {
       await cache.delete(request);
     }
   }
@@ -4393,7 +4393,18 @@ async function start() {
   for (const [name, text] of Object.entries(files)) factory.mountFileSync(wasm, "/" + name, text);
   wasm.module.FS.chdir("/src");
   const lua = await factory.createEngine();
-  return (input) => {
+  const mounted = new Set();
+  return async (input) => {
+    const version = input.treeVersion;
+    if (/^0_[1-5]$/.test(version) && !mounted.has(version)) {
+      const response = await fetch("./tree-" + version + ".bin?v=" + bundleVersion);
+      if (!response.ok) throw Error("Missing PoB tree " + version);
+      const path = "src/TreeData/" + version + "/tree.lua";
+      const tree = (await unpack(response))[path];
+      if (!tree) throw Error("Invalid PoB tree " + version);
+      factory.mountFileSync(wasm, "/" + path, tree);
+      mounted.add(version);
+    }
     wasm.module.FS.writeFile("/src/request.json", JSON.stringify(input));
     return lua.doStringSync('if plannerRun then return plannerRun(true) end return dofile("bridge.lua")');
   };
@@ -4404,7 +4415,7 @@ runtime.catch(() => {});
 self.onmessage = async ({ data }) => {
   try {
     const run = await (runtime ??= start());
-    postMessage({ result: run(data) });
+    postMessage({ result: await run(data) });
   } catch (error) {
     runtime = undefined;
     postMessage({ error: String(error) });

@@ -1,9 +1,30 @@
-import assert from "node:assert/strict";
+import { readFileSync, writeFileSync } from "node:fs";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
 
-const asset = name => readFileSync(new URL("../public/engine/" + name, import.meta.url));
-const hash = createHash("sha256").update(asset("pob.bin")).digest("hex");
-const version = asset("pob-worker.js").toString().match(/const bundleVersion = "([a-f0-9]+)"/)?.[1];
-assert.equal(version, hash, "Update bundleVersion in pob-worker.js when replacing pob.bin");
-console.log("PoB2 cache version matches bundle");
+const asset = name => new URL("../public/engine/" + name, import.meta.url);
+const write = process.argv.includes("--build");
+const files = JSON.parse(gunzipSync(readFileSync(asset("pob.bin"))));
+function verify(name, expected) {
+  if (write) writeFileSync(asset(name), gzipSync(JSON.stringify(expected), { level: 9 }));
+  const bytes = readFileSync(asset(name));
+  assert.deepEqual(JSON.parse(gunzipSync(bytes)), expected, name);
+  return createHash("sha256").update(bytes).digest("hex");
+}
+// The headless engine opens tree.lua. The matching tree.json is export data.
+for (const path of Object.keys(files)) {
+  if (/^src\/TreeData\/[01]_\d+\/tree\.json$/.test(path)) delete files[path];
+  const version = path.match(/^src\/TreeData\/(0_[1-5])\/tree\.lua$/)?.[1];
+  if (version) {
+    verify("tree-" + version + ".bin", { [path]: files[path] });
+    delete files[path];
+  }
+}
+const hash = verify("pob-core.bin", files);
+const worker = asset("pob-worker.js");
+const source = readFileSync(worker, "utf8");
+const pattern = /const bundleVersion = "([a-f0-9]+)"/;
+if (write) writeFileSync(worker, source.replace(pattern, 'const bundleVersion = "' + hash + '"'));
+assert.equal(readFileSync(worker, "utf8").match(pattern)?.[1], hash, "Run node scripts/check-engine-cache.mjs --build");
+console.log("PoB2 core and legacy trees match pob.bin");
