@@ -13,3 +13,4 @@ This is an unofficial fan project. Path of Exile 2 and artwork belong to Grindin
 ### Updating the published app
 
 GitHub Pages serves the committed public/planner.js and public/planner.css bundles. Run npm ci once, then npm run build after editing the UI or its imported modules. Commit the updated bundles alongside the sources. To refresh the headless engine from public/engine/pob.bin, run node scripts/check-engine-cache.mjs --build, then node scripts/check-engine-cache.mjs to verify the generated files.
+Run npm run build after updating the engine or data catalogs as well. Commit public/catalog.bin, public/engine/boot.js and public/engine/decode.js with the other generated assets. The bundled Brotli decoder is distributed under its [MIT license](public/engine/brotli-dec-wasm-LICENSE.txt).

@@ -49,8 +49,14 @@ async function fetchJsonSafe(url, fallback) {
 async function bootstrap() {
   document.documentElement.lang = getLang();
 
+  // One compressed request on Pages, with the original source files as fallback.
+  let catalog;
+  try {
+    const response = await fetch("./public/catalog.bin");
+    if (response.ok) catalog = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
+  } catch { /* Local development or older deployment. */ }
   // Load verified PoE2 data catalogs in parallel (classes, gems, asset registry, authoritative passive tree)
-  const [classesData, gemsCatalog, assetRegData, portraits, treeData] = await Promise.all([
+  const [classesData, gemsCatalog, assetRegData, portraits, treeData] = catalog?.data ?? await Promise.all([
     fetchJsonSafe("./data/classes.json", { classes: [] }),
     fetchJsonSafe("./data/gems.json", { gems: [] }),
     fetchJsonSafe("./data/asset-registry.json", {}),
@@ -85,7 +91,7 @@ async function bootstrap() {
     initialBuild.character.className = "Ranger";
     initialBuild.character.ascendancy = "Deadeye";
     initialBuild.character.level = 82;
-    const samples = await loadSampleItems();
+    const samples = await loadSampleItems(catalog?.weapon);
     for (const [slot, item] of Object.entries(samples.equipped)) initialBuild.equipment.slots[slot] = item;
     initialBuild.equipment.stash = samples.stash;
 

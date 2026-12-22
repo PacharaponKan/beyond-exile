@@ -4410,6 +4410,23 @@ async function start() {
   const global = "src/Data/Global.lua";
   files[global] = files[global].replace("local function and2(a, b)",
     "local function and2(a, b) if a >= 0 and b >= 0 and a < 0x80000000 and b < 0x80000000 then return math.floor(a) & math.floor(b) end");
+  // The same flag sets occur on thousands of passive nodes. Reuse the formatted
+  // names for the two immutable flag dictionaries during initialization.
+  const tools = "src/Modules/ModTools.lua";
+  files[tools] += `
+local rawFormatFlags = modLib.formatFlags
+local names = { [ModFlag] = {}, [KeywordFlag] = {} }
+function modLib.formatFlags(flags, src)
+  local map = names[src]
+  if not map then return rawFormatFlags(flags, src) end
+  local text = map[flags]
+  if not text then
+    text = rawFormatFlags(flags, src)
+    map[flags] = text
+  end
+  return text
+end
+`;
   const bridge = files["src/bridge.lua"];
   const firstImport = "input.nodes,{}, {}, {})";
   if (!bridge.includes(firstImport)) throw Error("Unexpected PoB2 tree import signature");

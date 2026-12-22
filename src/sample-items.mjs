@@ -3,9 +3,8 @@
 // Additional starter items below are minimal valid PoE2 item-text examples for interactive
 // testing of Weapon Set I/II swap, 12x12 Stash highlight search, Drag & Drop, and Shift Compare.
 
-export async function loadSampleItems() {
-  let runeBarb = "";
-  try {
+export async function loadSampleItems(runeBarb = "") {
+  if (!runeBarb) try {
     const r = await fetch("./data/samples/rune-barb.txt");
     if (r.ok) runeBarb = await r.text();
   } catch {}

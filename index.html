@@ -8,7 +8,7 @@
   <script>
     // Begin downloading the engine before module discovery and stylesheet loading.
     try {
-      const worker = new Worker("./public/engine/pob-worker.js?early=2");
+      const worker = new Worker("./public/engine/boot.js?early=2");
       window.pobStartupWorker = worker;
       // Start the network requests while the browser is fetching the worker itself.
       const version = "4b6298b62128cf0d25e4f0705eb1e5433cf9f55101dacf55993757470b934656";
@@ -30,12 +30,7 @@
       };
     } catch { /* The engine client retries on demand. */ }
   </script>
-  <link rel="preload" as="fetch" crossorigin href="./data/classes.json">
-  <link rel="preload" as="fetch" crossorigin href="./data/gems.json">
-  <link rel="preload" as="fetch" crossorigin href="./data/asset-registry.json">
-  <link rel="preload" as="fetch" crossorigin href="./data/class-portraits.json">
-  <link rel="preload" as="fetch" crossorigin href="./data/passive-tree.json">
-  <link rel="preload" as="fetch" crossorigin href="./data/samples/rune-barb.txt">
+  <link rel="preload" as="fetch" crossorigin href="./public/catalog.bin">
   <link rel="stylesheet" href="./public/planner.css">
   <script type="module" src="./public/planner.js"></script>
 </head>
