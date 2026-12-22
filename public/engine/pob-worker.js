@@ -4348,7 +4348,7 @@ ${traceback}`;
 var import_wasmoon = __toESM(require_dist());
 var runtime;
 // Regenerate with node scripts/check-engine-cache.mjs --build after replacing pob.bin.
-const bundleVersion = "681d0cb09c468369fe2ab42e9e3708c80d9c414b8950121d478d1b4ea5fd5be1";
+const bundleVersion = "87878c73427a6a966a4d46e53109e352e53235269131a06c5521a461fd46fc62";
 async function downloadBundle() {
   // Keep the complete file as a fallback for older deployments and failed requests.
   try {
@@ -4402,10 +4402,15 @@ async function start() {
   const bridge = files["src/bridge.lua"];
   const firstImport = "input.nodes,{}, {}, {})";
   if (!bridge.includes(firstImport)) throw Error("Unexpected PoB2 tree import signature");
-  files["src/bridge.lua"] = bridge.replace(firstImport, "input.nodes,{}, {}, {},input.treeVersion)");
+  // Initialize the headless game before the UI has finished assembling the first request.
+  const entry = "return plannerRun(false)";
+  if (!bridge.trimEnd().endsWith(entry)) throw Error("Unexpected PoB2 entry point");
+  files["src/bridge.lua"] = bridge.slice(0, bridge.lastIndexOf(entry)).replace(firstImport, "input.nodes,{}, {}, {},input.treeVersion)");
   for (const [name, text] of Object.entries(files)) factory.mountFileSync(wasm, "/" + name, text);
   wasm.module.FS.chdir("/src");
   const lua = await factory.createEngine();
+  lua.doStringSync('dofile("bridge.lua")');
+  let reset = false;
   const mounted = new Set();
   return async (input) => {
     const version = input.treeVersion;
@@ -4419,7 +4424,9 @@ async function start() {
       mounted.add(version);
     }
     wasm.module.FS.writeFile("/src/request.json", JSON.stringify(input));
-    return lua.doStringSync('if plannerRun then return plannerRun(true) end return dofile("bridge.lua")');
+    const result = lua.doStringSync(reset ? "return plannerRun(true)" : "return plannerRun(false)");
+    reset = true;
+    return result;
   };
 }
 // Observe early failures even if the first calculation has not arrived yet.

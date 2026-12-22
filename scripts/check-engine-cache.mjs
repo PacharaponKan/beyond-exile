@@ -15,6 +15,8 @@ function verify(name, expected) {
 // The headless engine opens tree.lua. The matching tree.json is export data.
 for (const path of Object.keys(files)) {
   if (/^src\/TreeData\/[01]_\d+\/tree\.json$/.test(path)) delete files[path];
+  // Export tools and trade-site query descriptions are outside the calculation bridge.
+  if (/^src\/(Export\/|Data\/(StatDescriptions\/|QueryMods\.lua$))/.test(path)) delete files[path];
   const version = path.match(/^src\/TreeData\/(0_[1-5])\/tree\.lua$/)?.[1];
   if (version) {
     verify("tree-" + version + ".bin", { [path]: files[path] });

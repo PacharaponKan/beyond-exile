@@ -5,11 +5,15 @@
   "type": "module",
   "description": "Brand-new Native PoE2 Build Planner — Slice 1 (Foundation & Game Feel Proof)",
   "scripts": {
+    "build": "node scripts/build-web.mjs",
     "dev": "node server.mjs",
     "start": "node server.mjs",
     "check:core": "node scripts/check-core.mjs"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

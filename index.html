@@ -16,17 +16,14 @@
       };
     } catch { /* The engine client retries on demand. */ }
   </script>
-  <link rel="stylesheet" href="./src/styles/design-system.css">
-  <link rel="stylesheet" href="./src/styles/layout.css">
-  <link rel="stylesheet" href="./src/styles/components.css">
-  <link rel="stylesheet" href="./src/styles/items.css">
-  <link rel="stylesheet" href="./src/styles/skills.css">
-  <link rel="stylesheet" href="./src/styles/config.css">
-  <link rel="stylesheet" href="./src/styles/tree.css">
-  <link rel="stylesheet" href="./src/styles/calc.css">
-  <link rel="stylesheet" href="./src/styles/tooltip.css">
-  <link rel=stylesheet href=./src/styles/compare.css>
-  <link rel="stylesheet" href="./src/styles/cathedral.css">
+  <link rel="preload" as="fetch" crossorigin href="./data/classes.json">
+  <link rel="preload" as="fetch" crossorigin href="./data/gems.json">
+  <link rel="preload" as="fetch" crossorigin href="./data/asset-registry.json">
+  <link rel="preload" as="fetch" crossorigin href="./data/class-portraits.json">
+  <link rel="preload" as="fetch" crossorigin href="./data/passive-tree.json">
+  <link rel="preload" as="fetch" crossorigin href="./data/samples/rune-barb.txt">
+  <link rel="stylesheet" href="./public/planner.css">
+  <script type="module" src="./public/planner.js"></script>
 </head>
 <body>
   <div id="app-shell"></div>
@@ -88,6 +85,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="./src/main.mjs"></script>
+
 </body>
 </html>
