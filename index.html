@@ -18,7 +18,7 @@
         const cache = await caches.open("beyond-exile-pob2");
         if (await cache.match(key)) return null;
         const parts = await Promise.all(Array.from({ length: 5 }, async (_, i) => {
-          const part = await fetch(base + "-" + i + ".bin?v=" + version, {priority:"high"});
+          const part = await fetch(base + "-" + i + ".bin?v=" + version);
           if (!part.ok) throw Error("Missing engine segment");
           return part.blob();
         }));

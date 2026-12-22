@@ -33,6 +33,10 @@ import { createCalcView } from "./ui/calc-view.mjs";
 import { createModals } from "./ui/modals.mjs";
 import { t, getLang, setLang } from "./i18n.mjs";
 
+// GitHub Pages serves LF, while Windows checkouts may use CRLF in the item fixture.
+const starterKey = payload => JSON.stringify(payload, (_, value) =>
+  typeof value === "string" ? value.replaceAll("\r\n", "\n") : value);
+const starterPayload = starterKey(starter.payload);
 const BUILD_KEY_PREFIX = "wnp-active-v3";
 const NAV_ORDER = ["overview", "items", "tree", "calc", "config", "compare", "library"];
 const PLANNED_LABELS = {
@@ -178,7 +182,7 @@ async function bootstrap() {
     lastRequestId = req.requestId;
     lastRequestKey = req.requestKey;
     if (!req.payload) return;
-    starterState = !pobResult && JSON.stringify(req.payload) === JSON.stringify(starter.payload) ? curState : null;
+    starterState = !pobResult && starterKey(req.payload) === starterPayload ? curState : null;
     engineError = "";
     isStale = true;
     renderAll();

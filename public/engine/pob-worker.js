@@ -4446,7 +4446,15 @@ self.onmessage = async ({ data }) => {
     return;
   }
   try {
-    const run = await (runtime ??= start());
+    let run;
+    try {
+      run = await (runtime ??= start());
+    } catch (error) {
+      // Retry a transient download failure once, never retry a failed calculation.
+      if (!/failed to fetch|networkerror|load failed/i.test(String(error))) throw error;
+      runtime = start();
+      run = await runtime;
+    }
     postMessage({ result: await run(data) });
   } catch (error) {
     runtime = undefined;
