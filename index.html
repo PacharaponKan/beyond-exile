@@ -8,8 +8,22 @@
   <script>
     // Begin downloading the engine before module discovery and stylesheet loading.
     try {
-      const worker = new Worker("./public/engine/pob-worker.js");
+      const worker = new Worker("./public/engine/pob-worker.js?early=1");
       window.pobStartupWorker = worker;
+      // Start the network requests while the browser is fetching the worker itself.
+      const version = "87878c73427a6a966a4d46e53109e352e53235269131a06c5521a461fd46fc62";
+      (async () => {
+        const base = "./public/engine/pob-core";
+        const key = base + ".bin?v=" + version;
+        const cache = await caches.open("beyond-exile-pob2");
+        if (await cache.match(key)) return null;
+        const parts = await Promise.all(Array.from({ length: 5 }, async (_, i) => {
+          const part = await fetch(base + "-" + i + ".bin?v=" + version, {priority:"high"});
+          if (!part.ok) throw Error("Missing engine segment");
+          return part.blob();
+        }));
+        return new Blob(parts);
+      })().catch(() => null).then(blob => worker.postMessage({earlyBundle:true, version, blob}));
       worker.onerror = () => {
         worker.terminate();
         delete window.pobStartupWorker;

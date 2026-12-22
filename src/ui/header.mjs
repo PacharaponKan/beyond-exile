@@ -151,7 +151,8 @@ export function createGlobalHeader({
     saveChip.querySelector(".txt").textContent = saveState === "saving" ? t("saving") : saveState === "unsaved" ? t("unsaved") : t("saved");
     engChip.dataset.state = engineState;
     engChip.querySelector(".txt").textContent =
-      engineState === "loading" ? t("engLoading")
+      engineState === "preview" ? t("engPreview")
+        : engineState === "loading" ? t("engLoading")
         : engineState === "calculating" ? t("engCalc")
         : engineState === "error" ? t("engError")
         : t("engReady");

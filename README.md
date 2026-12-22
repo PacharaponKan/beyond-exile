@@ -13,3 +13,5 @@ This is an unofficial fan project. Path of Exile 2 and artwork belong to Grindin
 ### Updating the published app
 
 GitHub Pages serves the committed public/planner.js and public/planner.css bundles. Run npm ci once, then npm run build after editing the UI or its imported modules. Commit the updated bundles alongside the sources. To refresh the headless engine from public/engine/pob.bin, run node scripts/check-engine-cache.mjs --build, then node scripts/check-engine-cache.mjs to verify the generated files.
+
+The overview can display the engine-generated starter response while PoB2 loads. It is used only when the entire request matches and does not set the live engine status. After changing the engine, install Playwright for local development (npm install --no-save playwright), run node scripts/capture-starter.mjs with Edge installed, then npm run build. Set BROWSER_CHANNEL=chrome to use Chrome instead.

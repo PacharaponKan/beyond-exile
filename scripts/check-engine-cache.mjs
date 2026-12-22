@@ -36,4 +36,8 @@ const source = readFileSync(worker, "utf8");
 const pattern = /const bundleVersion = "([a-f0-9]+)"/;
 if (write) writeFileSync(worker, source.replace(pattern, 'const bundleVersion = "' + hash + '"'));
 assert.equal(readFileSync(worker, "utf8").match(pattern)?.[1], hash, "Run node scripts/check-engine-cache.mjs --build");
+const html = new URL("../index.html", import.meta.url);
+const marker = /const version = "([a-f0-9]{64})"/;
+if (write) writeFileSync(html, readFileSync(html, "utf8").replace(marker, 'const version = "' + hash + '"'));
+assert.equal(readFileSync(html, "utf8").match(marker)?.[1], hash);
 console.log("PoB2 core and legacy trees match pob.bin");

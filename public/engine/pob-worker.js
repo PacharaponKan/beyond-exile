@@ -4349,6 +4349,10 @@ var import_wasmoon = __toESM(require_dist());
 var runtime;
 // Regenerate with node scripts/check-engine-cache.mjs --build after replacing pob.bin.
 const bundleVersion = "87878c73427a6a966a4d46e53109e352e53235269131a06c5521a461fd46fc62";
+let acceptEarly;
+let earlyBundle = new URL(location.href).searchParams.has("early")
+  ? new Promise(resolve => { acceptEarly = resolve; })
+  : null;
 async function downloadBundle() {
   // Keep the complete file as a fallback for older deployments and failed requests.
   try {
@@ -4372,7 +4376,10 @@ async function loadBundle() {
   } catch {
     // Private browsing, unavailable storage or damaged entry: use the network.
   }
-  const response = await downloadBundle();
+  const pending = earlyBundle;
+  earlyBundle = null;
+  const blob = await pending;
+  const response = blob ? new Response(blob) : await downloadBundle();
   if (!response.ok) throw Error("Missing PoB bundle");
   const copy = cache ? response.clone() : null;
   const files = await unpack(response);
@@ -4433,6 +4440,11 @@ async function start() {
 runtime = start();
 runtime.catch(() => {});
 self.onmessage = async ({ data }) => {
+  if (data?.earlyBundle) {
+    acceptEarly?.(data.version === bundleVersion ? data.blob : null);
+    acceptEarly = null;
+    return;
+  }
   try {
     const run = await (runtime ??= start());
     postMessage({ result: await run(data) });

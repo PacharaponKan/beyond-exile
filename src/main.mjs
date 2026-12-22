@@ -3,6 +3,7 @@
 // Uses untouched headless core (`./core/`), PoB2 WASM (`./public/engine/`), verified Asset Provider (`./src/assets/`),
 // Authoritative Passive Tree (`./data/passive-tree.json`), Calculation Workspace, and Advanced 4-Layer Inspector.
 
+import starter from "./starter-result.json" with {type:"json"};
 import { libraryView } from "./ui/cathedral.mjs";
 import { createEmptyBuild, stableId } from "../core/schema.mjs";
 import { COMMAND_TYPES } from "../core/commands.mjs";
@@ -152,6 +153,7 @@ async function bootstrap() {
   let engineState = "idle";
   let engineError = "";
   let isStale = false;
+  let starterState = null;
   let pobResult = null;
   let prevPobResult = null;
   let calcV1 = null;
@@ -176,6 +178,7 @@ async function bootstrap() {
     lastRequestId = req.requestId;
     lastRequestKey = req.requestKey;
     if (!req.payload) return;
+    starterState = !pobResult && JSON.stringify(req.payload) === JSON.stringify(starter.payload) ? curState : null;
     engineError = "";
     isStale = true;
     renderAll();
@@ -698,8 +701,11 @@ async function bootstrap() {
     workbench.classList.toggle("is-tree-view", view === "tree");
     if (view === "tree") workbench.classList.remove("show-mobile-insp");
 
-    header.update({ build, view, undoCount: history.undoCount, redoCount: history.redoCount, saveState, engineState, warningCount, railOpen, inspOpen });
-    statsRail.update({ build, classesData, pobResult, prevPobResult, activeMetricKey: selection?.kind === "metric" ? selection.key : null });
+    // Only render the exact starter response. Never expose it as a live engine result.
+    const preview = starterState === build && !pobResult && engineState === "loading";
+    const visibleResult = preview ? starter.result : pobResult;
+    header.update({ build, view, undoCount: history.undoCount, redoCount: history.redoCount, saveState, engineState: preview ? "preview" : engineState, warningCount, railOpen, inspOpen });
+    statsRail.update({ build, classesData, pobResult: visibleResult, prevPobResult, activeMetricKey: selection?.kind === "metric" ? selection.key : null });
     contextPane.update({ build, pobResult, calcV1, selection, history, assetResolver, treeGraph, isStale, engineState });
 
     const shared = {
@@ -733,7 +739,7 @@ async function bootstrap() {
       getDragPayload: () => dragPayload,
       setDragPayload: p => { dragPayload = p; }
     };
-    if (view === "overview") { overviewView.update(shared); mountCenter(overviewView.el); }
+    if (view === "overview") { overviewView.update(preview ? { ...shared, pobResult: visibleResult } : shared); mountCenter(overviewView.el); }
     else if (view === "skills") { skillsView.update(shared); mountCenter(skillsView.el); }
     else if (view === "library") { mountCenter(libraryView(shared, portraits, switchView)); }
     else if (view === "items") { itemsView.update(shared); mountCenter(itemsView.el); }
