@@ -1,0 +1,74 @@
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+(async()=>{
+  if(!process.env.PLANNER_URL) {
+    process.env.PORT="4988";
+    await import("../server.mjs");
+  }
+  const browser=await chromium.launch(process.env.BROWSER_EXE?{executablePath:process.env.BROWSER_EXE}:{channel:"msedge"});
+  try {
+    const page=await browser.newPage({viewport:{width:1510,height:980}});
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.goto(process.env.PLANNER_URL||"http://127.0.0.1:4988/",{waitUntil:"domcontentloaded",timeout:90000});
+    const loc=s=>page.locator(s);
+    await page.waitForFunction(()=>window.__wnp?.getEngineState()==="ready",null,{timeout:90000});
+    await loc("[data-view=compare]").click();
+    const a=page.getByLabel("Item A",{exact:true}),b=page.getByLabel("Item B",{exact:true});
+    const slot=loc(".cmp-preview select").first();
+    const verdict=loc(".cmp-verdict");
+    const check=async pattern=>{
+      await verdict.waitFor({timeout:50000});
+      console.log(await loc(".cmp-output").innerText());
+      assert.match(await verdict.innerText(),pattern);
+    };
+    const state=()=>page.evaluate(()=>window.__wnp.getState());
+    const before=await state();
+    const sample=loc(".compare-tools > .cmp-bar select");
+    await sample.selectOption("Sceptres");
+    assert.equal(await slot.inputValue(),"Weapon 1");
+    await check(/^B /);
+    assert.match(await loc(".cmp-output").innerText(),/Spark/);
+    assert.deepEqual(await state(),before);
+    if(process.env.COMPARE_SHOTS)await page.screenshot({path:"../desktop.png"});
+    const rawB=await b.inputValue();
+    await page.getByText("Swap A/B",{exact:true}).click();
+    assert.equal(await a.inputValue(),rawB);
+    await check(/^A /);
+    await page.getByText("Use equipped A",{exact:true}).click();
+    assert.equal(await a.inputValue(),"");
+    assert.match(await loc(".cmp-heading").first().innerText(),/Equipped/);
+    await page.getByText("Swap A/B",{exact:true}).click();
+    assert.match(await b.inputValue(),/Rune Barb/);
+    await page.getByText("Clear",{exact:true}).click();
+    const ring="Item Class: Rings\nRarity: Rare\nTest Ring\nIron Ring\n--------\n+20 to maximum Life";
+    await b.fill(ring);
+    await slot.selectOption("Ring 2");
+    await a.fill(ring.replace("+20","+10"));
+    await page.getByText("Swap A/B",{exact:true}).click();
+    assert.equal(await slot.inputValue(),"Ring 2");
+    await b.fill(rawB);
+    assert.equal(await loc(".cmp-preview button").last().isDisabled(),true);
+    await page.getByText("Use equipped A",{exact:true}).click();
+    await b.fill(rawB.replace("Rattling Sceptre","Unknown Sceptre"));
+    await page.waitForFunction(()=>document.querySelector(".cmp-output")?.innerText.includes("Unknown item"),null,{timeout:45000});
+    assert.deepEqual(await state(),before);
+    await sample.selectOption("Bows");
+    assert.match(await loc(".cmp-quick").innerText(),/^B /);
+    await page.getByText("Clear",{exact:true}).click();
+    await b.fill(rawB);
+    await page.waitForTimeout(600);
+    await b.fill("Rarity: Rare\nTest Wand\nWithered Wand\n--------\n30% increased Spell Damage");
+    await check(/DPS/);
+    assert.equal(await slot.inputValue(),"Weapon 1");
+    await page.setViewportSize({width:390,height:844});
+    await page.evaluate(()=>window.__wnp.setLang("th"));
+    await check(/DPS/);
+    if(process.env.COMPARE_SHOTS)await page.screenshot({path:"../mobile.png"});
+    const size=await page.evaluate(()=>{const e=document.querySelector(".compare-tools");return [e.scrollWidth,e.clientWidth,document.documentElement.scrollWidth]});
+    console.log("widths",size);
+    assert.ok(size[0]<=size[1]+1 && size[2]<=390);
+    assert.deepEqual(errors,[]);
+    console.log("PASS Compare");
+  }finally{await browser.close()}
+})().then(()=>process.exit(0),e=>{console.error(e);process.exit(1)});

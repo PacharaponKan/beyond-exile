@@ -32,3 +32,26 @@ assert.equal(simulate("new")["Ring 1"],"new");
 assert.equal(simulate("new")["Weapon 1"],examples[1]);
 assert.deepEqual(build,snapshot);
 console.log("PoB2 preview isolation and weapon set checks passed");
+
+import { compareSlots } from "../src/ui/gear-preview.mjs";
+const gear=(type,base)=>`Item Class: ${type}\nRarity: Rare\nSample\n${base}\n--------\n30% increased Spell Damage\n+60 to maximum Mana`;
+for (const [type,base] of [["Sceptres","Rattling Sceptre"],["Scepters","Rattling Scepter"],["Wands","Withered Wand"],["Staves","Ashen Staff"]]) {
+  const raw=gear(type,base);
+  assert.equal(dps(raw),null);
+  assert.equal(compareSlots(raw,1)[0],"Weapon 1");
+  assert.equal(compareSlots(raw,2)[0],"Weapon 1 Swap");
+  assert.equal(parseOffhandItem(raw).stats.get("Spell Damage (ม็อด)").value,30);
+}
+assert.deepEqual(compareSlots(gear("Foci","Crystal Focus"),1),["Weapon 2"]);
+assert.deepEqual(compareSlots(gear("Bows","Gemini Bow"),2),["Weapon 1 Swap"]);
+assert.deepEqual(compareSlots(gear("Staves","Ashen Staff"),1),["Weapon 1"]);
+assert.deepEqual(compareSlots(gear("Rings","Ruby Ring"),1),["Ring 1","Ring 2"]);
+assert.equal(compareSlots("ประเภทไอเทม: คฑา\nระดับความหายาก: แรร์\nคทา\n--------\nสปิริต: 100",1)[0],"Weapon 1");
+assert.equal(dps(examples.join("\n")),null);
+assert.equal(dps(examples[0]+"\nUnidentified"),null);
+assert.equal(dps("Physical Damage: 1-2\nAttacks per Second: 30%"),null);
+assert.equal(dps("Elemental Damage: 1-3 (fire), 5-9 (cold) (augmented)\nAttacks per Second: 2").total,18);
+const sceptre=gear("Sceptres","Rattling Sceptre")+"\nMinions deal 45% increased Damage\n15% increased Spirit";
+assert.equal(parseOffhandItem(sceptre).stats.get("Minion Damage (ม็อด)").value,45);
+assert.equal(parseOffhandItem(sceptre).stats.get("Spirit (ม็อด)").value,15);
+console.log("Caster stats, slot targeting and invalid paste checks passed");

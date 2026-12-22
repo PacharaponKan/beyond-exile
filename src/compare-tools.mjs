@@ -38,6 +38,10 @@ function itemLines(text) {
 function parseWeapon(text) {
   if (!text.trim()) return null;
   const clean = itemLines(text);
+  if (clean.filter(line => /^(?:rarity|(?:ระดับ)?ความหายาก)\s*:/i.test(line)).length > 1 ||
+      clean.some(line => /^(?:Unidentified|ยังไม่(?:ได้)?ระบุ(?:ไอเทม)?)$/i.test(line))) {
+    return { error: "วางไอเทมที่ระบุแล้วทีละชิ้น" };
+  }
   const rarityIndex = clean.findIndex(line => /^(?:rarity|(?:ระดับ)?ความหายาก)\s*[:：]/i.test(line.trim()));
   const beforeProperties = clean.slice(rarityIndex + 1);
   const separator = beforeProperties.findIndex(line => /^-{4,}\s*$/.test(line.trim()));
@@ -58,7 +62,7 @@ function parseWeapon(text) {
     const label = property[1].trim().toLowerCase();
     const type = weaponProperties.get(label) || weaponProperties.get(label.replace(/\s+/g, ""));
     if (!type) continue;
-    const valueText = property[2].trim();
+    const valueText = property[2].trim().replace(/\s*\((?:augmented|เสริม)\)$/i, "");
 
     if (type === "aps" || type === "crit") {
       const value = scalarFull.exec(valueText);
@@ -67,7 +71,7 @@ function parseWeapon(text) {
         continue;
       }
       const parsed = readNumber(value[1]);
-      if (!Number.isFinite(parsed) || (type === "aps" && parsed <= 0) || (type === "crit" && (parsed < 0 || parsed > 100))) {
+      if (!Number.isFinite(parsed) || (type === "aps" && (parsed <= 0 || value[2])) || (type === "crit" && (parsed < 0 || parsed > 100))) {
         parseError = type === "crit" ? "ค่า Critical Hit Chance ต้องอยู่ระหว่าง 0% ถึง 100%" : "ค่า Attacks per Second ต้องมากกว่า 0";
         continue;
       }
@@ -169,7 +173,7 @@ const offhandProperties = new Map([
 ]);
 const offhandFlatTypes = ["Physical", "Fire", "Cold", "Lightning", "Chaos"];
 const offhandResistances = ["Fire", "Cold", "Lightning", "Chaos"];
-const offhandScalars = /^(attack speed|cast speed|skill speed|projectile speed|movement speed|damage with bow skills|spell damage|attack damage|physical damage|elemental damage(?: with attacks)?|damage|critical hit chance(?: for attacks| for spells)?|critical damage bonus(?: for attack damage| for spell damage)?|accuracy rating|minion damage)$/i;
+const offhandScalars = /^(attack speed|cast speed|skill speed|projectile speed|movement speed|damage with bow skills|spell damage|attack damage|physical damage|elemental damage(?: with attacks)?|damage|critical hit chance(?: for attacks| for spells)?|critical damage bonus(?: for attack damage| for spell damage)?|accuracy rating|minion damage|spirit|fire damage|cold damage|lightning damage|chaos damage|mana regeneration rate)$/i;
 const offhandSignedNumber = new RegExp("^([+−-]?" + numeric + ")(?=%|\\s|$)");
 const offhandFlatDamage = new RegExp("^adds (" + numeric + ") to (" + numeric + ") (" +
   offhandFlatTypes.join("|") + ") damage(?: to (?:bow )?attacks)?$", "i");
@@ -186,7 +190,7 @@ const gearSlots = [
   [/gloves?|ถุงมือ/i, "ถุงมือ"], [/boots?|รองเท้า/i, "รองเท้า"],
   [/^rings?$|แหวน/i, "แหวน"], [/amulets?|สร้อย/i, "สร้อย"],
   [/belts?|เข็มขัด/i, "เข็มขัด"], [/quivers?|ซองธนู/i, "quiver"],
-  [/โล่|บัคเลอร์|ทาร์จ/, "shield"], [/โฟกัส|คทา|ไม้กายสิทธิ์/, "caster"]
+  [/โล่|บัคเลอร์|ทาร์จ/, "shield"], [/โฟกัส|คทา|คฑา|ไม้กายสิทธิ์|ไม้เท้า/, "caster"]
 ];
 const gearThai = new Map(Object.entries({
   "เกราะ":"Armour", "ค่าเกราะ":"Armour", "การหลบหลีก":"Evasion", "อัตราการหลบหลีก":"Evasion",
@@ -318,6 +322,11 @@ function parseOffhandItem(raw, dps = getDps(parseWeapon(raw))) {
       add(onKill[2].toLowerCase() === "life" ? "Life per Kill" : "Mana per Kill", Number(onKill[1]));
       continue;
     }
+    const minion = /^minions deal (\d+(?:\.\d+)?)% (increased|reduced) damage$/i.exec(line);
+    if (minion) {
+      add("Minion Damage (ม็อด)",Number(minion[1])*(minion[2].toLowerCase()==="reduced"?-1:1),"%");
+      continue;
+    }
     const prefix = offhandSignedNumber.exec(line);
     if (!prefix) continue;
     const value = readNumber(prefix[1].replace("−", "-"));
@@ -352,13 +361,18 @@ function parseOffhandItem(raw, dps = getDps(parseWeapon(raw))) {
     add("APS บนไอเทม", dps.aps);
     if (dps.crit !== null) add("Crit บนไอเทม", dps.crit, "%");
   }
+  const family = offhandFamily(classes.length ? itemClass : lines[separator - 1]);
   return {
-    name, itemClass, family: offhandFamily(itemClass), stats, mods, details, modRows, socketCount, socketMods, unidentified, isWeapon: Boolean(dps),
+    name, itemClass, family, stats, mods, details, modRows, socketCount, socketMods, unidentified, isWeapon: Boolean(dps),
     added: [...flats.values()].reduce((sum, [min, max]) => sum + min / 2 + max / 2, 0)
   };
 }
 
 const offhandExamples = {
+  Sceptres: [
+    "Item Class: Sceptres\nRarity: Rare\nDawn Call\nRattling Sceptre\n--------\nSpirit: 100\n--------\n20% increased Spell Damage\n+22 to maximum Mana",
+    "Item Class: Sceptres\nRarity: Rare\nStorm Call\nRattling Sceptre\n--------\nSpirit: 100\n--------\n45% increased Spell Damage\n12% increased Cast Speed"
+  ],
   gloves: [
     "Item Class: Gloves\nRarity: Rare\nHate Mitts\nFirm Bracers\n--------\nEvasion Rating: 40\nItem Level: 15\nRequires: Level 11, 16 Dex\n--------\n28% increased Evasion Rating\nAdds 1 to 3 Physical Damage to Attacks\n+9 to maximum Life\n7% increased Attack Speed",
     "Item Class: Gloves\nRarity: Rare\nDusk Grasp\nFirm Bracers\n--------\nEvasion Rating: 46\nItem Level: 18\nRequires: Level 11, 16 Dex\n--------\n46% increased Evasion Rating\nAdds 1 to 3 Physical Damage to Attacks\n+24 to maximum Life\n5% increased Attack Speed"

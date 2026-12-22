@@ -460,6 +460,7 @@ async function bootstrap() {
   };
 
   function switchView(nextView) {
+    if (view === "compare" && nextView !== view) compareView.leave();
     if (view === "tree" && nextView !== "tree") treeView.hideOverlays();
     view = nextView;
     workbench.classList.remove("show-mobile-insp","show-mobile-rail");
@@ -718,6 +719,7 @@ async function bootstrap() {
       assetResolver,
       treeGraph,
       classesData,
+      gemsCatalog,
       listBuilds: () => repo.list().builds,
       activateBuild: next => {
         flushSave();
@@ -729,7 +731,8 @@ async function bootstrap() {
         return result.error;
       },
       equipCandidate: (slot,raw) => {
-        const stashIndex = build.equipment.stash.findIndex(x => x.raw === raw && (!x.importedRaw || x.importedRaw === raw));
+        const key = text => text?.trim().replaceAll("\r\n","\n");
+        const stashIndex = build.equipment.stash.findIndex(x => key(x.importedRaw || x.raw) === key(raw));
         const cmd = stashIndex >= 0
           ? {type:COMMAND_TYPES.MOVE_ITEM,stashIndex,toSlot:slot}
           : {type:COMMAND_TYPES.EQUIP_ITEM,slot,keepPrevious:true,item:{raw,importedRaw:raw,label:parseItemText(raw)?.name}};
