@@ -57,7 +57,8 @@ export function buildCalculationResultV1(rawBridge, context = {}) {
   const incompatibleSupports = supports.filter(s => !s.compatible);
   const unparsedItems = Array.isArray(data.unparsedItems) ? data.unparsedItems : [];
   const unsupportedNodeChoices = Array.isArray(context.unsupportedNodeChoices) ? context.unsupportedNodeChoices : [];
-  const hasCompletenessIssue =
+  const excludedItems = Array.isArray(data.excludedItems) ? data.excludedItems : [];
+  const hasCompletenessIssue = excludedItems.length > 0 ||
     incompatibleSupports.length > 0 || unparsedItems.length > 0 || unsupportedNodeChoices.length > 0;
   const baseProv = hasCompletenessIssue ? PROVENANCE.PARTIAL : PROVENANCE.POB2_CALCULATED;
 
@@ -198,7 +199,7 @@ export function buildCalculationResultV1(rawBridge, context = {}) {
     diagnostics: {
       supports,
       incompatibleSupports,
-      unparsedItems,
+      unparsedItems, excludedItems,
       unsupportedNodeChoices,
       missingBreakdowns
     }
@@ -367,6 +368,9 @@ export function buildInspectorModel(calcV1, metricId = "skillDps") {
 
   if (!calcV1.breakdown.hasModifierSources) {
     notices.push("Detailed PoB2 modifier source list is unavailable for this result.");
+  }
+  for (const item of calcV1.diagnostics.excludedItems || []) {
+    notices.push("PoB2 excluded " + item.slot + " (" + item.reason + ").");
   }
   if (calcV1.diagnostics.unparsedItems.length) {
     notices.push(`Partial completeness: ${calcV1.diagnostics.unparsedItems.length} item(s) contain lines PoB2 did not parse.`);

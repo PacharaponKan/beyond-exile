@@ -144,13 +144,23 @@ export function createContextPane({
 
     const ctxGrid = document.createElement("div");
     ctxGrid.className = "insp-ctx-grid";
-    ctxGrid.innerHTML = `
-      <div><span>Skill:</span> <strong>${model.layer1.context.skill}</strong></div>
-      <div><span>Part:</span> <strong>${model.layer1.context.part}</strong></div>
-      <div><span>Set:</span> <strong>${model.layer1.context.weaponSet}</strong></div>
-      <div><span>Enemy:</span> <strong>Lv.${model.layer1.context.enemyLevel ?? "?"}</strong></div>
-    `;
+    const detail = model.layer1.context;
+    for (const [key, value] of [["Skill",detail.skill],["Part",detail.part],["Set",detail.weaponSet],["Enemy","Lv."+(detail.enemyLevel ?? "?")]]) {
+      const cell = document.createElement("div");
+      const label = document.createElement("span");
+      const content = document.createElement("strong");
+      label.textContent = key + ": ";
+      content.textContent = value;
+      cell.append(label,content);
+      ctxGrid.append(cell);
+    }
     l1.lBody.append(titleEl, valEl, metaRow, ctxGrid);
+    if (ctx.engineError) {
+      const error = document.createElement("p");
+      error.className = "tip-adv-note";
+      error.textContent = "PoB2 · " + ctx.engineError;
+      l1.lBody.append(error);
+    }
     body.append(l1.wrap);
 
     // --- LAYER 2: BREAKDOWN ---

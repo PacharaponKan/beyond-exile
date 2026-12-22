@@ -2,6 +2,13 @@
 
 const DICT = Object.freeze({
   th: {
+    projectedRate: "DPS ประมาณการ",
+    gearSkipped: "ผลบางส่วน · ไม่รวม",
+    gearInvalid: "ใช้กับอาวุธหรือช่องนี้ไม่ได้",
+    gearUnreadable: "PoB2 อ่านไอเท็มไม่ได้ ลองคัดลอกใหม่ด้วย Ctrl+C",
+    noSkillDamage: "DPS เป็น 0 ตรวจอาวุธชุดที่ใช้อยู่และสกิลหลัก",
+    slashBow: "Charged Slash ใช้กับธนูไม่ได้ เปลี่ยนเป็นดาบหรือเลือกสกิลธนู",
+
     brand: "BEYOND EXILE",
     navOverview: "ภาพรวม",
     navItems: "อุปกรณ์",
@@ -186,6 +193,13 @@ const DICT = Object.freeze({
     inspCopyTech: "คัดลอกข้อมูลเทคนิค JSON"
   },
   en: {
+    projectedRate: "Projected DPS",
+    gearSkipped: "Partial result · Excluded",
+    gearInvalid: "Incompatible with this slot or weapon",
+    gearUnreadable: "PoB2 could not read this item. Copy it again with Ctrl+C.",
+    noSkillDamage: "Zero DPS. Check the active weapon set and main skill.",
+    slashBow: "Charged Slash cannot use a bow. Equip a sword or select a bow skill.",
+
     brand: "BEYOND EXILE",
     navOverview: "Overview",
     navItems: "Items",

@@ -35,6 +35,8 @@ export function createPoB2EngineClient({ workerUrl = "./public/engine/pob-worker
     worker.onerror = (err) => {
       const job = activeJob;
       activeJob = null;
+      worker.terminate();
+      worker = null;
       onStatus?.("error", err.message || "Worker error");
       if (job) job.reject(new Error(err.message || "Worker error"));
       pump();

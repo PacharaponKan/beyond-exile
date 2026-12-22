@@ -155,6 +155,7 @@ export function groupModifierSources(sources, ctx = {}) {
 const fmt = v => (v == null || !Number.isFinite(Number(v)) ? null : Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 }));
 
 export function buildFourLayerInspector(calcV1, metricId = "skillDps", { build = null, treeGraph = null, isStale = false, engineState = "ready", rawBridge = null } = {}) {
+  const selected = build?.skills?.groups?.find(g => g.id === build.skills.mainGroupId);
   const coreKey = METRIC_ALIAS[metricId] || metricId;
   const baseModel = buildInspectorModel(calcV1, coreKey);
 
@@ -319,9 +320,9 @@ export function buildFourLayerInspector(calcV1, metricId = "skillDps", { build =
       provenance: value == null && provenance === PROVENANCE.POB2_CALCULATED ? PROVENANCE.UNKNOWN : provenance,
       completeness: calcV1?.completeness || PROVENANCE.UNKNOWN,
       context: {
-        skill: calcV1?.metadata?.selectedSkill || "None",
-        part: calcV1?.metadata?.selectedSkillPart || "Base",
-        weaponSet: calcV1?.metadata?.activeWeaponSet === 2 ? "Weapon Set II" : "Weapon Set I",
+        skill: calcV1?.metadata?.selectedSkill || selected?.gems?.[0]?.name || "None",
+        part: calcV1?.metadata?.selectedSkillPart || selected?.activePartName || "Base",
+        weaponSet: (calcV1?.metadata?.activeWeaponSet ?? build?.equipment?.activeWeaponSet) === 2 ? "Weapon Set II" : "Weapon Set I",
         enemyLevel: calcV1?.metadata?.enemyContext?.level ?? null
       }
     },

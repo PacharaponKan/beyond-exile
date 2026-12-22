@@ -16,6 +16,7 @@ export function createOverviewView({
   skillsView,
   onEditCharacter,
   onGoItems,
+  onSelectSkill,
   onRecalc,
   onShowWarnings,
   onInspectMetric,
@@ -70,6 +71,28 @@ export function createOverviewView({
     hero.append(idWrap, ...heroContent(ctx,onInspectMetric), actions);
     heroPlate.append(hero);
 
+    const warn = (message, label, action) => {
+      const bar = document.createElement("div");
+      bar.className = "ov-warn-bar";
+      bar.setAttribute("role", "status");
+      const text = document.createElement("span");
+      text.textContent = message;
+      bar.append(text);
+      if (action) {
+        const btn = document.createElement("button");
+        btn.className = "btn-iron compact";
+        btn.textContent = label;
+        btn.onclick = action;
+        bar.append(btn);
+      }
+      heroPlate.append(bar);
+    };
+    if (ctx.engineError) warn("PoB2 · " + ctx.engineError);
+    for (const issue of pobResult?.excludedItems || []) {
+      const slot = build.equipment.activeWeaponSet === 2 && issue.slot.startsWith("Weapon ") ? issue.slot + " Swap" : issue.slot;
+      const reason = t(issue.reason === "incompatible" ? "gearInvalid" : "gearUnreadable");
+      warn(t("gearSkipped") + " " + slot + " · " + reason, t("ovManageItems"), onGoItems);
+    }
     // Real PoB2 Engine Warnings Banner (only shown when real unparsed lines exist!)
     const unparsedCount = pobResult?.unparsedItems?.reduce((acc, u) => acc + (u.lines?.length || 0), 0) || 0;
     if (unparsedCount > 0) {
@@ -139,10 +162,19 @@ export function createOverviewView({
     sec.className = "ledger-section";
     const mainGroup = build.skills.groups.find(g => g.id === build.skills.mainGroupId) || build.skills.groups[0];
     const mainSkillName = mainGroup?.gems?.[0]?.name || null;
+    if (pobResult?.total === 0 && !ctx.isStale) {
+      const main = build.equipment.slots[build.equipment.activeWeaponSet === 2 ? "Weapon 1 Swap" : "Weapon 1"];
+      const bow = /^Item Class:\s*Bows?\s*$/im.test(main?.raw || "");
+      const conflict = bow && mainSkillName === "Charged Slash";
+      const arrow = conflict && build.skills.groups.find(g => g.enabled !== false && g.gems[0]?.name === "Lightning Arrow");
+      warn(t(conflict ? "slashBow" : "noSkillDamage"), arrow ? t("skillsSetMain") + " · Lightning Arrow" : null,
+        arrow ? () => onSelectSkill(arrow.id) : null);
+    }
     const skillMetricLabel = pobResult?.showAverage ? `${t("kpiSkillPerUse")} (${mainSkillName || "Skill"})` : `${t("kpiSkillDps")} (${mainSkillName || "Skill"})`;
     const skillMetricVal = pobResult?.showAverage ? fmt(pobResult?.rawCombined, 1) : fmt(pobResult?.total, 1);
     [
-      { key: "skillDps",   k: skillMetricLabel, v: skillMetricVal },
+      ...(pobResult?.showAverage ? [{key:"projectedDps", k:t("projectedRate"), v:fmt(pobResult.total, 2)}] : []),
+      { key: pobResult?.showAverage ? "damagePerUse" : "combinedDps", k: skillMetricLabel, v: skillMetricVal },
       { key: "weaponDps",  k: t("kpiWpnDps"),  v: fmt(pobResult?.weaponParts?.total ?? d?.weapon, 1) },
       { key: "aps",        k: t("aps"),        v: fmt(pobResult?.rate, 2) },
       { key: "critChance", k: t("critChance"), v: fmt(pobResult?.crit, 2, "%") },

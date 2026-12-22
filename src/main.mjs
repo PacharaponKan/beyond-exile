@@ -202,6 +202,7 @@ async function bootstrap() {
       renderAll();
     } catch (err) {
       if (store.getState() !== curState) return;
+      pobResult = calcV1 = prevPobResult = null;
       engineError = String(err.message).split("\n")[0].slice(0,180);
       console.error("[PoB2 Worker]", err);
       isStale = false;
@@ -599,6 +600,7 @@ async function bootstrap() {
   });
 
   const overviewView = createOverviewView({
+    onSelectSkill: groupId => store.dispatch({ type: COMMAND_TYPES.CHANGE_SKILL, op: "selectMain", groupId }),
     skillsView,
     onEditCharacter: () => modals.openCharacter(store.getState(), classesData),
     onGoItems: () => switchView("items"),
@@ -689,7 +691,7 @@ async function bootstrap() {
   function renderAll() {
     const build = store.getState();
     const history = store.getHistory();
-    const warningCount = (pobResult?.unparsedItems?.reduce((acc, u) => acc + (u.lines?.length || 0), 0) || 0)
+    const warningCount = (pobResult?.excludedItems?.length || 0) + (pobResult?.unparsedItems?.reduce((acc, u) => acc + (u.lines?.length || 0), 0) || 0)
       + (pobResult?.supports?.filter(s => s.compatible === false).length || 0)
       + (pobResult?.configWarnings?.length || 0)
       + (calcV1?.diagnostics?.unsupportedNodeChoices?.length || 0);
@@ -706,7 +708,7 @@ async function bootstrap() {
 
     header.update({ build, view, undoCount: history.undoCount, redoCount: history.redoCount, saveState, engineState, warningCount, railOpen, inspOpen });
     statsRail.update({ build, classesData, pobResult, prevPobResult, activeMetricKey: selection?.kind === "metric" ? selection.key : null });
-    contextPane.update({ build, pobResult, calcV1, selection, history, assetResolver, treeGraph, isStale, engineState });
+    contextPane.update({ build, pobResult, calcV1, selection, history, assetResolver, treeGraph, isStale, engineState, engineError });
 
     const shared = {
       build,

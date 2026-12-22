@@ -86,6 +86,7 @@ export function gearPreview({ build, treeGraph, assetResolver }, tr, node, fmt, 
           const { parsed } = await engine.calculate(req.payload, req.requestId);
           if (token !== revision) return;
           const result = buildCalculationResultV1(parsed, { state: build, ...req.diagnostics });
+          if (parsed.excludedItems?.length) throw Error(tr("Excluded equipment", "ไม่นับอุปกรณ์") + " · " + parsed.excludedItems.map(e=>e.slot).join(", "));
           if (!result.valid) throw Error("Invalid PoB2 result");
           results.push(result);
           side = "B";

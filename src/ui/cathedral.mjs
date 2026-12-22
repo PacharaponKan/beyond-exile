@@ -13,10 +13,10 @@ export function heroContent({build,pobResult:r,assetResolver}, inspect) {
   const title=make("h1","cat-title",name+" · "+(build.character.ascendancy||build.character.className));
   const metrics=make("div","cat-values");
   for(const [id,label,value] of [
-    ["skillDps",r?.showAverage?t("kpiSkillPerUse"):"DPS",r?.showAverage?r.rawCombined:r?.total],
+    [r?.showAverage?"projectedDps":"combinedDps",r?.showAverage?t("projectedRate"):"DPS",r?.total],
     ["life",t("kpiLife"),r?.defence?.life],["mana",t("kpiMana"),r?.defence?.mana]
   ]) {
-    const btn=make("button","cat-"+id);
+    const btn=make("button","cat-"+(id.endsWith("Dps")?"skillDps":id));
     btn.append(make("small","",label),make("strong","",Number.isFinite(value)?value.toLocaleString("en-US",{maximumFractionDigits:1}):"—"));
     btn.onclick=()=>inspect(id);
     metrics.append(btn);

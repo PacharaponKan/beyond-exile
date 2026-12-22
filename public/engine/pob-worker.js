@@ -4433,7 +4433,30 @@ end
   // Initialize the headless game before the UI has finished assembling the first request.
   const entry = "return plannerRun(false)";
   if (!bridge.trimEnd().endsWith(entry)) throw Error("Unexpected PoB2 entry point");
-  files["src/bridge.lua"] = bridge.slice(0, bridge.lastIndexOf(entry)).replace(firstImport, "input.nodes,{}, {}, {},input.treeVersion)");
+  // PoB rejects incompatible offhands and unknown bases. Validate before adding
+  // each item so a rejected item never enters the build or cancels other slots.
+  const itemStart = bridge.indexOf(" build.itemsTab:CreateDisplayItemFromRaw(entry.raw)");
+  const itemEnd = bridge.indexOf(" assert(not equippedBySlot", itemStart);
+  if (itemStart < 0 || itemEnd < 0) throw Error("Unexpected PoB2 item loop");
+  const checked = bridge.slice(0, itemStart) + `
+ build.itemsTab:SetDisplayItem()
+ local ok,err=pcall(function() build.itemsTab:CreateDisplayItemFromRaw(entry.raw) end)
+ local item=build.itemsTab.displayItem
+ local slotObj=build.itemsTab.slots[entry.slotName]
+ if not ok or not item or not slotObj or not build.itemsTab:IsItemValidForSlot(item,entry.slotName) then
+  local reason=not ok and "parse" or not item and "unknown" or "incompatible"
+  if input.strict then error("Rejected item in "..entry.slotName.." ("..reason..")") end
+  table.insert(excludedItems,{slot=entry.slotName,reason=reason})
+  build.itemsTab:SetDisplayItem()
+  goto nextItem
+ end
+ build.itemsTab:AddDisplayItem(true)
+` + bridge.slice(itemEnd, bridge.lastIndexOf(entry));
+  files["src/bridge.lua"] = checked
+    .replace(firstImport, "input.nodes,{}, {}, {},input.treeVersion)")
+    .replace("local unparsedItems={}", "local excludedItems={} local unparsedItems={}")
+    .replace(/end\s+if input.strict and #unparsedItems/, "::nextItem:: end\nif input.strict and #unparsedItems")
+    .replace("supports=supports,unparsedItems=", "excludedItems=excludedItems,supports=supports,unparsedItems=");
   for (const [name, text] of Object.entries(files)) factory.mountFileSync(wasm, "/" + name, text);
   wasm.module.FS.chdir("/src");
   const lua = await factory.createEngine();
