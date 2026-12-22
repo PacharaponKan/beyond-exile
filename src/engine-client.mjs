@@ -3,7 +3,7 @@
 
 import { buildCalculationRequest } from "../core/calc-adapter.mjs";
 
-export function createPoB2EngineClient({ workerUrl = "./public/engine/pob-worker.js", onStatus } = {}) {
+export function createPoB2EngineClient({ workerUrl = "./public/engine/pob-worker.js", workerFactory = () => new Worker(workerUrl), onStatus } = {}) {
   let worker = null;
   let seq = 0;
   let activeJob = null;
@@ -14,7 +14,7 @@ export function createPoB2EngineClient({ workerUrl = "./public/engine/pob-worker
   function ensureWorker() {
     if (worker) return worker;
     onStatus?.("loading");
-    worker = new Worker(workerUrl);
+    worker = workerFactory();
     worker.onmessage = ({ data }) => {
       const job = activeJob;
       activeJob = null;

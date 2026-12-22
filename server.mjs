@@ -55,6 +55,14 @@ const server = http.createServer(async (req, res) => {
       return res.end("Not found: " + rel);
     }
     const ext = path.extname(full).toLowerCase();
+    if (ext === ".bin" || ext === ".wasm") {
+      const etag = 'W/"' + st.size + '-' + st.mtimeMs + '"';
+      res.setHeader("ETag", etag);
+      if (req.headers["if-none-match"] === etag) {
+        res.writeHead(304, { "Cache-Control": "no-cache" });
+        return res.end();
+      }
+    }
     res.writeHead(200, {
       "Content-Type": MIME[ext] || "application/octet-stream",
       "Cache-Control": "no-cache"

@@ -12,6 +12,7 @@ import { buildCalculationResultV1 } from "../core/calc-result.mjs";
 import { createAssetRegistry } from "./assets/registry.mjs";
 import { createAdapterChain } from "./assets/adapters.mjs";
 import { createAssetResolver } from "./assets/resolver.mjs";
+import { takeEngineWorker } from "./engine-start.mjs";
 import { createPoB2EngineClient, buildWorkerPayloadFromBuild } from "./engine-client.mjs";
 import { createPassiveTreeGraph } from "./tree-graph.mjs";
 import { parseItemText, validSlotsForCategory } from "./item-parser.mjs";
@@ -164,7 +165,7 @@ async function bootstrap() {
 
   // PoB2 WASM Engine Client
   const engine = createPoB2EngineClient({
-    workerUrl: "./public/engine/pob-worker.js",
+    workerFactory: () => takeEngineWorker() ?? new Worker("./public/engine/pob-worker.js"),
     onStatus: state => { engineState = state; renderAll(); }
   });
 

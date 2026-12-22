@@ -4347,12 +4347,43 @@ ${traceback}`;
 // pob-worker.js
 var import_wasmoon = __toESM(require_dist());
 var runtime;
-async function start() {
-  const factory = new import_wasmoon.LuaFactory(new URL("./glue.wasm", location.href).href);
-  const wasm = await factory.getLuaModule();
+// Update this key with the SHA-256 of pob.bin whenever the bundle changes.
+const bundleVersion = "170267527e4085dd40b62db3abcfd8fa127a1a351056bb91511b554d344761c6";
+async function loadBundle() {
+  const key = new URL("./pob.bin?v=" + bundleVersion, location.href).href;
+  let cache;
+  try {
+    cache = await self.caches.open("beyond-exile-pob2");
+    const hit = await cache.match(key);
+    if (hit) return await unpack(hit);
+  } catch {
+    // Private browsing, unavailable storage or damaged entry: use the network.
+  }
   const response = await fetch("./pob.bin");
   if (!response.ok) throw Error("Missing PoB bundle");
-  const files = await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
+  const copy = cache ? response.clone() : null;
+  const files = await unpack(response);
+  if (copy) saveBundle(cache, key, copy).catch(() => {}); // Storage is optional.
+  return files;
+}
+async function saveBundle(cache, key, response) {
+  const bytes = await response.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  if (hex !== bundleVersion) return;
+  await cache.put(key, new Response(bytes));
+  for (const request of await cache.keys()) {
+    if (request.url !== key && request.url.startsWith(key.split("?")[0] + "?v=")) {
+      await cache.delete(request);
+    }
+  }
+}
+function unpack(response) {
+  return new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
+}
+async function start() {
+  const factory = new import_wasmoon.LuaFactory(new URL("./glue.wasm", location.href).href);
+  const [wasm, files] = await Promise.all([factory.getLuaModule(), loadBundle()]);
   // The bundled bridge omits the optional treeVersion argument on the first
   // import. Select the bundled tree before applying attribute overrides.
   const bridge = files["src/bridge.lua"];
@@ -4367,11 +4398,15 @@ async function start() {
     return lua.doStringSync('if plannerRun then return plannerRun(true) end return dofile("bridge.lua")');
   };
 }
+// Observe early failures even if the first calculation has not arrived yet.
+runtime = start();
+runtime.catch(() => {});
 self.onmessage = async ({ data }) => {
   try {
     const run = await (runtime ??= start());
     postMessage({ result: run(data) });
   } catch (error) {
+    runtime = undefined;
     postMessage({ error: String(error) });
   }
 };
